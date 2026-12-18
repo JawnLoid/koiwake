@@ -1,17 +1,35 @@
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-export function animateDeal(board, round) {
+export function rememberPositions(board) {
+  const positions = new Map();
+  for (const card of board.querySelectorAll('.hand .card')) {
+    positions.set(card.dataset.id, card.getBoundingClientRect());
+  }
+  return positions;
+}
+
+export function animateDeal(board, previous) {
   if (still.matches) return;
+  const zoom = board.getBoundingClientRect().width / board.offsetWidth;
   for (const hand of board.querySelectorAll('.hand')) {
     const direction = hand.classList.contains('side1') ? -1 : 1;
     Array.from(hand.children).forEach((card, index) => {
-      const fresh = round === 0 || index >= 3;
-      const x = fresh ? 220 - 18 * index : 22;
+      const from = previous.get(card.dataset.id);
+      if (from) {
+        const to = card.getBoundingClientRect();
+        const x = (from.left-to.left)/zoom;
+        const y = (from.top-to.top)/zoom;
+        card.animate([{translate:x+'px '+y+'px'}, {translate:'0 0'}],
+          { duration:340, easing:'cubic-bezier(.2,.8,.25,1.15)' });
+        return;
+      }
+      const x = 360 - 42 * index;
       card.animate([
-        { translate: x + 'px ' + direction * 45 + 'px', rotate: fresh ? 'y 96deg' : 'y 0deg', opacity: 0 },
-        { translate: '-5px 0', rotate: 'y -9deg', opacity: 1, offset: .76 },
-        { translate: '0px 0px', rotate: 'y 0deg', opacity: 1 }
-      ], { duration: fresh ? 405 : 210, delay: 58 * index, fill: 'backwards', easing: 'ease-out' });
+        { translate: x + 'px ' + direction * 90 + 'px', rotate: 'y 180deg', scale: .75 },
+        { translate: '66px 12px', rotate:'y 97deg', scale:1, offset:.46 },
+        { translate: '-6px 0', rotate: 'y -9deg', scale:1.035, offset: .79 },
+        { translate: '0px 0px', rotate: 'y 0deg', scale:1 }
+      ], { duration: 480, delay: 62 * index, fill: 'backwards', easing: 'ease-out' });
     });
   }
 }

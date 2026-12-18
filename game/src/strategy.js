@@ -1,22 +1,23 @@
-import { pairPower, suits, prizes } from './duel.js';
-import { allPairs } from './heron.js';
+import { suits, prizes } from './duel.js';
+import { evaluatePlay, orderedPairs } from './wake.js';
 
 export function showCounter(board, match) {
   const panel = board.querySelector('.action');
   const hint = panel.querySelector('.hint') || document.createElement('div');
   hint.className = 'hint';
-  const [mine, theirs] = match.picks;
-  const power = pair => pairPower(pair, match.tides[match.round]).power;
+  const [mine] = match.picks;
+  const playerPower = mine.length === 2 ? evaluatePlay(match,0).power : 0;
+  const target = match.lead ? evaluatePlay(match,1).power : 0;
   if (mine.length < 2) {
-    hint.textContent = match.lead ? 'Beat ' + power(theirs) + ' to win' : 'You win ties';
+    hint.textContent = match.lead ? 'Beat ' + target + ' to win' : 'You win ties';
   } else if (match.lead) {
-    const difference = power(mine) - power(theirs);
+    const difference = playerPower - target;
     hint.textContent = difference === 0 ? 'Tie • Heron leads' :
       difference > 0 ? 'Ahead by ' + difference : 'Behind by ' + -difference;
   } else {
-    const replies = allPairs(match.hands[1]);
-    const threats = replies.filter(reply => power(reply) > power(mine)).length;
-    hint.textContent = threats ? threats + ' of 10 can beat you' : 'Unbeatable pair';
+    const replies = orderedPairs(match.hands[1]);
+    const threats = replies.filter(reply => evaluatePlay(match,1,reply).power > playerPower).length;
+    hint.textContent = threats ? threats + ' of 20 can beat you' : 'Unbeatable pair';
   }
   panel.append(hint);
 }
@@ -28,7 +29,7 @@ export function showTideLog(match) {
   heading.textContent = 'Tide log';
   book.append(heading);
   const intro = document.createElement('p');
-  intro.textContent = 'Winning power is highlighted. The lead takes ties.';
+  intro.textContent = 'Winning power is highlighted. Match your last suit to start the next pair with +4.';
   book.append(intro);
   const table = document.createElement('table');
   const header = table.insertRow();
@@ -47,7 +48,7 @@ export function showTideLog(match) {
       const cell = row.insertCell();
       if (past) {
         const pair = past.pairs[side];
-        const terms = pair.map(c => c.value + ' ' + suits[c.suit]).join(' + ');
+        const terms = pair.map(c => c.value + ' ' + suits[c.suit]).join(' → ');
         cell.textContent = past.power[side];
         if (side === past.winner) cell.className = 'team' + side;
         const cards = document.createElement('div');

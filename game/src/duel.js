@@ -1,22 +1,11 @@
 import { chooseHeronPair } from './heron.js';
+import { evaluatePlay } from './wake.js';
 
 export const suits = ['Sun', 'Wave', 'Moon', 'Leaf'];
 export const prizes = [2,3,2,4,3,4,5];
 
-export function pairPower(pair, tide) {
-  const [a,b] = pair;
-  const bonuses = [];
-  const gap = Math.abs(a.value - b.value);
-  if (!gap) bonuses.push(['Twins',5]);
-  if (gap === 1) bonuses.push(['Run',3]);
-  if (gap === 8) bonuses.push(['Loop',8]);
-  if (a.suit === b.suit) bonuses.push(['Shoal',4]);
-  const matches = pair.filter(c => c.suit === tide).length;
-  if (matches) bonuses.push([suits[tide],matches * 2]);
-  return {power:a.value + b.value + bonuses.reduce((n,b) => n+b[1],0), bonuses};
-}
-
 export function dealPond(seed) {
+  const dealNumber = seed;
   function randomIndex(n) {
     seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
     return Math.floor(seed * n / 4294967296);
@@ -29,9 +18,9 @@ export function dealPond(seed) {
   }
   const tides = [randomIndex(4)];
   for (let i=1;i<7;i++) tides.push((tides.at(-1)+1+randomIndex(3))%4);
-  const match = {deck, tides, hands:[deck.splice(0,5),deck.splice(0,5)],
+  const match = {dealNumber,deck, tides, hands:[deck.splice(0,5),deck.splice(0,5)],
     points:[0,0], round:0, history:[], lead:1, picks:[[],[]], eddyRound:null};
-  match.picks[1] = chooseHeronPair(match);
+  match.picks[1] = chooseHeronPair(match, prizes);
   return match;
 }
 
@@ -58,8 +47,8 @@ export function resolveClash(m) {
       !m.picks[0].every(c => m.hands[0].includes(c))) {
     throw new Error('Choose two different koi from the current hand');
   }
-  if (!m.picks[1].length) m.picks[1] = chooseHeronPair(m);
-  const power = m.picks.map(p => pairPower(p,m.tides[m.round]).power);
+  if (!m.picks[1].length) m.picks[1] = chooseHeronPair(m, prizes);
+  const power = m.picks.map((pair,side) => evaluatePlay(m,side,pair).power);
   const winner = power[0] === power[1] ? m.lead : Number(power[1] > power[0]);
   m.points[winner] += prizes[m.round];
   m.history.push({power,winner,pairs:m.picks});
@@ -75,5 +64,5 @@ export function refillHands(m) {
   m.hands = m.hands.map((hand,i) =>
     hand.filter(c => !m.picks[i].includes(c)).concat(m.deck.splice(0,2)));
   m.picks = [[],[]];
-  if (m.lead) m.picks[1] = chooseHeronPair(m);
+  if (m.lead) m.picks[1] = chooseHeronPair(m, prizes);
 }

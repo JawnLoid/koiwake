@@ -30,6 +30,17 @@ main {
   inset: 0;
   text-align: center;
 }
+.shore {
+  position:absolute;
+  left:0;
+  top:0;
+  width:100%;
+  mask-image: linear-gradient(black 80%, transparent);
+}
+main:has(.title,.end) .onBank,
+main:has(.pick,.settled) .blooms { display:none }
+main:has(.loss) .shore { filter:hue-rotate(240deg) brightness(.75) }
+main:has(.pick,.settled) .shore { mask-image:linear-gradient(black 60%, transparent 97%) }
 #pond:after {
   content: "";
   position: absolute;
@@ -63,7 +74,7 @@ nav button, .log {
   font: bold 17px Arial;
 }
 nav button:hover, .log:hover { color: var(--gold) }
-.log { position: absolute; bottom: 35px; right: 65px }
+.log { position: absolute; bottom: 28px; left: 62px }
 h1, h2, h3, p { margin: 0 }
 h3, small, .face strong {
   text-transform: uppercase;
@@ -86,7 +97,7 @@ small { font-size: 15px }
   text-shadow: 0 2px 5px black;
 }
 .identity.side1 { top: 93px; color: var(--coral) }
-.identity.side0 { top: 479px; color: var(--aqua) }
+.identity.side0 { top: 498px; color: var(--aqua) }
 .avatar, .champion {
   width: 92px;
   height: 92px;
@@ -104,6 +115,7 @@ small { font-size: 15px }
 .identity h3 { font-size: 21px }
 .identity .score { font: bold 47px/1.1 Georgia; color: var(--ivory) }
 .score small { margin-left: -7px }
+.goal { color: var(--gold); font: bold 17px Arial; letter-spacing: 1px }
 .band {
   position: absolute;
   left: 12px;
@@ -136,7 +148,10 @@ small { font-size: 15px }
   background: #00171eee;
 }
 .meter h3 { font-size: 22px }
-.combo { font: bold 25px Georgia; margin-top: 7px; color: var(--ivory) }
+.combo { font: bold 22px Georgia; margin-top: 6px; color: var(--ivory) }
+.combo.long { font-size: 18px }
+.chain { font: bold 18px Arial; margin-top: 7px; color: #f9dca5 }
+.chain svg {width: 24px; vertical-align: -5px}
 .pot {
   width: 197px;
   margin: 0 6px;
@@ -171,19 +186,21 @@ small { font-size: 15px }
 .suit1 { color: #70ecff }
 .suit2 { color: #e1aeff }
 .suit3 { color: #bcf784 }
-.action { top: 492px; font: bold 20px Georgia }
-#eddy {
+.action { top: 499px; font: bold 18px Georgia; white-space:nowrap }
+#eddy, #reverse {
   display: block;
-  margin: 10px auto 0;
+  margin: 9px auto 0;
   width: 190px;
-  padding: 8px;
+  padding: 9px 0;
   background: #093e43;
   border: 1px solid var(--aqua);
   border-radius: 24px;
   font: bold 17px Arial;
   color: var(--aqua);
 }
-#eddy:hover { color: white; background: #176260 }
+#eddy:hover, #reverse:hover { color: white; background: #176260 }
+#reverse { border-color: var(--gold); color:var(--gold); background: #142932 }
+#reverse:disabled { opacity: .7 }
 .action:not(:has(#eddy)) { top: 530px }
 .hint {
   margin-top: 10px;

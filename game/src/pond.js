@@ -1,3 +1,5 @@
+import { sunsetShore } from './shore.js';
+
 export function lotus() {
   let petals = '';
   for (const [count,r,color] of [[9,48,'#cf5460'],[8,39,'#fa938e'],[6,28,'#ffceac']]) {
@@ -20,12 +22,12 @@ export function drawWaterGarden() {
     for(let a=22;a<342;a+=16) art += `<path transform="rotate(${a})" d="M0 0Q60 12 97 0Q55 8 0 0" fill="#b8bc74" opacity=".42"/>`;
     art += '</g>';
   }
-  for(const [x,y,r] of [[77,717,1.29],[184,755,.64],[1211,155,1.07],[1277,260,.64]]) art += `<g transform="translate(${x} ${y}) scale(${r})">${lotus()}</g>`;
+  for(const [x,y,r] of [[9,668,.94],[209,746,.68],[1211,155,1.07],[1277,260,.64]]) art += `<g transform="translate(${x} ${y}) scale(${r})">${lotus()}</g>`;
   for(let i=0;i<168;i++) {
     const x=i*537%1280,y=(i*i*171+23*i)%800;
     art += `<path transform="translate(${x} ${y}) rotate(${x}) scale(${.3+i%7*.14})" d="M0 0L3 7L0 11L-2 6Z" fill="${i%3?'#ffdc82':'#ff9181'}" opacity=".75"/>`;
   }
   document.querySelector('#pond').innerHTML = `<svg viewBox="0 0 1280 800"><defs>
     <radialGradient id="pad"><stop stop-color="#366d57"/><stop offset="1" stop-color="#12483f"/></radialGradient>
-    </defs>${art}</svg>`;
+    </defs>${art}</svg>` + sunsetShore();
 }

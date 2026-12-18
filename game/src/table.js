@@ -1,15 +1,18 @@
-import { suits, pairPower, prizes, canTurnTide } from './duel.js';
+import { suits, prizes, canTurnTide } from './duel.js';
+import { incomingWake, evaluatePlay } from './wake.js';
 import { crest, cardFace, paintedKoi, heronPortrait } from './ink.js';
 
 function portrait(side,score) {
   return `<aside class="identity side${side}"><div class="avatar">${side?heronPortrait():paintedKoi(1)}</div>
-    <h3>${side?'Heron':'You'}</h3><div class="score">${score} <small>PTS</small></div></aside>`;
+    <h3>${side?'Heron':'You'}</h3><div class="score">${score} <small>PTS</small></div>
+    <div class="goal">${score>=12?'Match secured':'12 to win'}</div></aside>`;
 }
 
 function openHand(m,side) {
   return '<div class="hand side'+side+'">'+m.hands[side].map((card,i) => {
     const selected = m.picks[side].includes(card);
-    return `<button class="card" data-index="${i}" aria-pressed="${selected}" ${side?'disabled':''}
+    const order = m.picks[side].indexOf(card) + 1;
+    return `<button class="card" data-id="${card.id}" data-index="${i}" data-order="${order}" aria-pressed="${selected}" ${side?'disabled':''}
       style="--i:${i};--angle:${(i-2)*4*(side?-1:1)}deg;--y:${(i-2)**2*6*(side?-1:1)}px">
       ${cardFace(card,suits[card.suit],side?'':i+1)}</button>`;
   }).join('')+'</div>';
@@ -18,10 +21,24 @@ function openHand(m,side) {
 function powerMeter(m,side) {
   const pair=m.picks[side];
   const ready=pair.length===2;
-  const {power,bonuses}=ready?pairPower(pair,m.tides[m.round]):{power:'–',bonuses:[]};
+  const {power,bonuses}=ready?evaluatePlay(m,side):{power:'–',bonuses:[]};
+  const wake = incomingWake(m,side);
+  const icon = suit => '<span class="suit'+suit+'">'+crest(suit)+'</span>';
+  const chain = (wake === undefined ? '—' : icon(wake)) + ' → ' +
+    (ready && m.round < 6 ? icon(pair[1].suit) : '?');
+  const label = side ? 'Heron' : 'You';
+  const detail = ready ? bonuses.map(([name,n])=>name+' +'+n).join(' · ') || 'Base power' :
+    side ? 'Waiting to counter' : 'Pick two cards';
   return `<div class="meter team${side}"><div class="power">${power}</div>
-    <div><h3>${side?'Heron':'Your pair'} ${m.lead===side?'<small>• LEADS</small>':''}</h3>
-    <div class="combo">${ready?bonuses.map(([name,n])=>name+' +'+n).join(' · ')||'Base power':side?'Waiting to counter':'Pick two koi'}</div></div></div>`;
+    <div class="math"><h3>${label} ${m.lead===side?'· LEAD':'· COUNTER'}</h3>
+    <div class="combo ${bonuses.length>3?'long':''}">${detail}</div>
+    <div class="chain">${ready?pair[0].value+' + '+pair[1].value+' base &nbsp; ':''}Wake ${m.round<6?chain:wake===undefined?'—':icon(wake)}</div></div></div>`;
+}
+
+function reverseButton(m) {
+  const ready = m.picks[0].length === 2;
+  const flipped = ready ? evaluatePlay(m,0,[...m.picks[0]].reverse()).power : '';
+  return '<button id="reverse" '+(ready?'':'disabled')+'>Reverse · R'+(ready?' → '+flipped:'')+'</button>';
 }
 
 export function duelTable(m,resolved) {
@@ -36,11 +53,13 @@ export function duelTable(m,resolved) {
     ${portrait(0,m.points[0])}${openHand(m,0)}
     <div class="tide"><h3>Tide bonus</h3>
       <div class="bonus suit${tide}">${crest(tide)} ${suits[tide]} +2</div>
-      <strong>per matching koi</strong></div>
+      <strong>per matching card</strong></div>
     <div class="action">${next==null?'Final tide':`Next &nbsp; <span class="suit${next}">${crest(next)} ${suits[next]}</span> · ${prizes[m.round+1]} pts`}
       ${canTurnTide(m)?'<button id="eddy" title="Eddy swaps the current and next suits once per duel">'+(m.eddyRound===null?'Swap tides':'Undo swap')+' · E</button>':''}
+      ${resolved?'':reverseButton(m)}
       <button class="gold" id="play" ${m.picks[0].length!==2?'disabled':''}>${resolved?m.round===6?'Results':'Next tide':'Play pair'}</button>
-      <small>ENTER ↵</small></div>
+      <small>ENTER ↵</small>
+      ${resolved ? '<div class="hint">'+(result.power[0]===result.power[1]?'Lead breaks the tie':'Margin · '+Math.abs(result.power[0]-result.power[1]))+'</div>' : ''}</div>
       <button class="log" id="journal">Tide log · J</button>`;
 }
 
@@ -64,6 +83,7 @@ export function finalScore(m) {
     <h1>${won?'Victory':'Defeat'}</h1>
     <h2>You &nbsp; ${m.points[0]} &nbsp; · &nbsp; ${m.points[1]} &nbsp; Heron</h2>
     <div class="track">${m.history.map(({winner},i)=>`<b class="team${winner}">${prizes[i]}</b>`).join('')}</div>
-    <button class="gold" id="play">Rematch</button><p>Enter to play &nbsp; · &nbsp; Esc for title</p>
+    <button class="gold" id="play">New duel</button>
+    <button id="retry">Retry this deal · D</button><p>Enter for new duel &nbsp; · &nbsp; Esc for title</p>
     <button class="log" id="journal">Tide log · J</button></div>`;
 }

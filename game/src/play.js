@@ -3,8 +3,9 @@ import { duelTable, titleScreen, finalScore } from './table.js';
 import { drawWaterGarden } from './pond.js';
 import { chime } from './sound.js';
 import { replayDeal } from './replay.js';
-import { animateDeal, splashPrize, scatterPetals } from './motion.js';
+import { animateDeal, rememberPositions, splashPrize, scatterPetals } from './motion.js';
 import { showCounter, showTideLog } from './strategy.js';
+import { reversePair } from './wake.js';
 
 const board = document.getElementById('stage');
 const manual = document.querySelector('dialog');
@@ -32,10 +33,11 @@ function showResults() {
 }
 
 function revealHands() {
+  const previous = rememberPositions(board);
   phase = 'pick';
   board.className = 'pick';
   board.innerHTML = duelTable(match, false);
-  animateDeal(board, match.round);
+  animateDeal(board, previous);
   showCounter(board, match);
 }
 
@@ -50,17 +52,30 @@ function updateSelection(position) {
   } else {
     if (selected.length === 2) selected.shift();
     selected.push(card);
-    playNotes(320 + card.value * 33);
+    playNotes([294,330,392,440,494,587,659,784,880][card.value-1]);
   }
+  refreshPreview();
+}
+
+function refreshPreview() {
+  const selected = match.picks[0];
   const fresh = document.createElement('template');
   fresh.innerHTML = duelTable(match, false);
   board.querySelector('.meter.team0').replaceWith(fresh.content.querySelector('.meter.team0'));
   board.querySelector('#play').disabled = selected.length !== 2;
+  board.querySelector('#reverse').replaceWith(fresh.content.querySelector('#reverse'));
   for (const button of board.querySelectorAll('.hand.side0 .card')) {
-    const chosen = selected.includes(match.hands[0][button.dataset.index]);
-    button.setAttribute('aria-pressed', String(chosen));
+    const order = selected.indexOf(match.hands[0][button.dataset.index]) + 1;
+    button.dataset.order = order;
+    button.setAttribute('aria-pressed', String(order > 0));
   }
   showCounter(board, match);
+}
+
+function flipOrder() {
+  if (phase !== 'pick' || !reversePair(match)) return;
+  refreshPreview();
+  playNotes(587, 440);
 }
 
 function awardTide() {
@@ -109,6 +124,13 @@ function toggleSound() {
   playNotes(523);
 }
 
+function retryDeal() {
+  if (phase !== 'end') return;
+  match = dealPond(match.dealNumber);
+  revealHands();
+  playNotes(392, 494, 587);
+}
+
 function inspectRounds() {
   if (phase !== 'title') showTideLog(match);
 }
@@ -119,6 +141,8 @@ board.addEventListener('click', event => {
   if (button.id === 'play') advance();
   if (button.id === 'journal') inspectRounds();
   if (button.id === 'eddy') previewEddy();
+  if (button.id === 'reverse') flipOrder();
+  if (button.id === 'retry') retryDeal();
   if (button.matches('.side0 .card')) updateSelection(Number(button.dataset.index));
 });
 document.getElementById('rules').onclick = () => manual.showModal();
@@ -144,6 +168,10 @@ document.addEventListener('keydown', event => {
     inspectRounds();
   } else if (key === 'e') {
     previewEddy();
+  } else if (key === 'r') {
+    flipOrder();
+  } else if (key === 'd') {
+    retryDeal();
   }
 });
 

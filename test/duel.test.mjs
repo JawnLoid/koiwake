@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dealPond, pairPower, resolveClash, refillHands, turnTide } from '../game/src/duel.js';
-import { allPairs } from '../game/src/heron.js';
+import { readFileSync } from 'node:fs';
+import { dealPond, resolveClash, refillHands, turnTide, prizes } from '../game/src/duel.js';
+import { orderedPairs, scoreOrderedPair as pairPower, incomingWake, evaluatePlay, reversePair } from '../game/src/wake.js';
+import { chooseHeronPair } from '../game/src/heron.js';
 import { replayDeal } from '../game/src/replay.js';
 
 test('rank, suit and tide bonuses stack independently', () => {
@@ -43,8 +45,8 @@ test('all cards stay accounted for across 1000 full duels', () => {
     const game = dealPond(seed);
     for (let round=0; round<7; round++) {
       if (seed % 7 === round) turnTide(game);
-      const pairs = allPairs(game.hands[0]);
-      game.picks[0] = pairs[(seed+round)%pairs.length];
+      const pairs = orderedPairs(game.hands[0]);
+      game.picks[0] = pairs[(seed*7+round)%pairs.length];
       resolveClash(game);
       for (const side of [0,1]) {
         const picked = game.picks[side];
@@ -62,10 +64,45 @@ test('all cards stay accounted for across 1000 full duels', () => {
   }
 });
 
+const shots = JSON.parse(readFileSync(new URL('../shots.json', import.meta.url)));
+function captureState(name) {
+  const params = shots.map(s => new URLSearchParams(s.query)).find(p => p.get('shot') === name);
+  return replayDeal(name, Number(params.get('seed')));
+}
+
 test('both result captures follow seven legal rounds', () => {
   for (const shot of ['win','loss']) {
-    const {match} = replayDeal(shot,337);
+    const {match} = captureState(shot);
     assert.equal(match.history.length, 7);
     assert.equal(match.points[0] > match.points[1], shot === 'win');
   }
+});
+
+test('the cover shows a narrow counter that loses when reversed', () => {
+  const {match} = captureState('play');
+  const opponent = evaluatePlay(match,1).power;
+  const first = evaluatePlay(match,0);
+  assert.ok(first.power > opponent);
+  assert.equal(orderedPairs(match.hands[0]).length,20);
+  assert.ok(reversePair(match));
+  assert.ok(evaluatePlay(match,0).power < opponent);
+  assert.ok(reversePair(match));
+  assert.equal(resolveClash(match),0);
+  assert.equal(reversePair(match),false);
+  refillHands(match);
+  assert.equal(incomingWake(match,0), first.nextWake);
+});
+
+test('Heron acts without knowing hidden draws or future tides', () => {
+  const game = dealPond(715);
+  const move = chooseHeronPair(game, prizes);
+  game.deck.reverse();
+  game.tides = game.tides.slice(0,2);
+  assert.deepEqual(chooseHeronPair(game, prizes), move);
+});
+
+test('a second card can set up a run and a wake at the same time', () => {
+  const pair = [{value:4,suit:0},{value:5,suit:0}];
+  assert.equal(pairPower(pair,0,0).power,24);
+  assert.equal(pairPower(pair,0,1).power,20);
 });

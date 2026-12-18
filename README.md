@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/JawnLoid/koiwake/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/JawnLoid/koiwake/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
-Koiwake is a seven-round card duel in a moonlit pond. Read the Heron’s hand, pair two koi and save a winning combination for the richest tide.
+Koiwake is a seven-round card duel on a sunset lake. Read Heron’s hand, play two guardian cards in order and set up your next tide.
 
 ## Run it
 
@@ -21,10 +21,12 @@ Pick two cards with the mouse or keys 1–5. Press Enter to commit, then Enter t
 
 * Add your two ranks, then add 2 for each card matching the tide.
 * Matching ranks add 5. Neighbors add 3. A 1 with a 9 adds 8. Sharing a suit adds 4 on top.
+* Your second card leaves a Wake. Start your next pair with that suit for +4. Press R to reverse your pair and compare the power before you commit.
 * Once per duel, E swaps the current and next tide suits. You can undo the swap before committing. Try it after Heron has exposed a strong pair.
 * H opens the rules, J shows the tide log and M toggles sound.
+* After a win or loss, D retries the same deal. Enter shuffles a new deck.
 
-![A pair of sixes counters Heron’s run](screenshots/1-duel.jpg)
+![Playing Leaf before Moon wins 26 to 24. Reversing the pair loses the Wake bonus.](screenshots/1-duel.jpg)
 
 ---
 
