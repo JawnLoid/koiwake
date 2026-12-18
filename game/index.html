@@ -1,0 +1,26 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Koiwake • Duel of the Tides</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="table.css">
+</head>
+<body>
+<main>
+<div id="pond" aria-hidden="true"></div>
+<section id="stage"></section>
+<nav><button id="rules">? &nbsp; Rules</button><button id="sound" aria-label="Toggle sound">♫ On</button></nav>
+<dialog>
+<h2>How to play</h2>
+<p>Win the most points over seven tides. Both hands are open. Choose two koi by click or keys <b>1–5</b>. Press <b>Enter</b> to play.</p>
+<p>Add both values and <b>+2 per tide suit</b>. Stack bonuses for a stronger pair.</p>
+<div class="list"><span>Same number <b>+5</b></span><span>Same suit <b>+4</b></span><span>Neighbors <b>+3</b></span><span>1 with 9 <b>+8</b></span></div>
+<p>Higher power takes the prize. The lead plays first and wins ties. You alternate leads. Both draw two new koi each round.</p>
+<button class="gold" id="close">Got it</button>
+</dialog>
+<script type="module" src="src/play.js"></script>
+</main>
+</body>
+</html>
