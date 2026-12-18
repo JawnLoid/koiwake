@@ -39,7 +39,8 @@ export function duelTable(m,resolved) {
       <strong>per matching koi</strong></div>
     <div class="action">${next==null?'Final tide':`Next &nbsp; <span class="suit${next}">${crest(next)} ${suits[next]}</span> · ${prizes[m.round+1]} pts`}
       <button class="gold" id="play" ${m.picks[0].length!==2?'disabled':''}>${resolved?m.round===6?'Results':'Next tide':'Play pair'}</button>
-      <small>ENTER ↵</small></div>`;
+      <small>ENTER ↵</small></div>
+      <button class="log" id="journal">Tide log · J</button>`;
 }
 
 export function titleScreen() {
@@ -56,5 +57,6 @@ export function finalScore(m) {
     <h1>${won?'Victory':'Defeat'}</h1>
     <h2>You &nbsp; ${m.points[0]} &nbsp; · &nbsp; ${m.points[1]} &nbsp; Heron</h2>
     <div class="track">${m.history.map(({winner},i)=>`<b class="team${winner}">${prizes[i]}</b>`).join('')}</div>
-    <button class="gold" id="play">Rematch</button><p>Enter to play &nbsp; · &nbsp; Esc for title</p></div>`;
+    <button class="gold" id="play">Rematch</button><p>Enter to play &nbsp; · &nbsp; Esc for title</p>
+    <button class="log" id="journal">Tide log · J</button></div>`;
 }

@@ -1,0 +1,96 @@
+.hand {
+  position: absolute;
+  left: 248px;
+  width: 784px;
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  perspective: 1400px;
+}
+.hand.side1 {
+  top: 56px;
+  --lift: 26px;
+  --glow: var(--coral);
+}
+.hand.side0 {
+  bottom: 75px;
+  --lift: -30px;
+  --glow: var(--aqua);
+}
+.card {
+  width: 150px;
+  height: 214px;
+  position: relative;
+  flex: none;
+  transform: translateY(var(--y)) rotate(var(--angle));
+  transition: transform .26s cubic-bezier(.22,1.6,.4,1);
+}
+.face {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 43% 35%,#fffef0,#fff1cc 67%,#ebc58e);
+  border-radius: 13px;
+  border: 3px solid #ffe6a6;
+  box-shadow: 0 9px 14px #00141dbb,inset 0 0 0 2px var(--d);
+  color: var(--d);
+  text-shadow: none;
+}
+.face:before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid;
+  border-radius: 6px;
+  opacity: .45;
+}
+.face b {
+  position: absolute;
+  top: 1px;
+  left: 12px;
+  font: bold 58px/1.1 Georgia;
+}
+.face>svg:not(.fish) {
+  position: absolute;
+  width: 36px;
+  top: 15px;
+  right: 13px;
+}
+.face .fish {
+  position: absolute;
+  width: 114px;
+  top: 44px;
+  left: 23px;
+}
+.card .face strong {
+  position: absolute;
+  bottom: 9px;
+  left: 0;
+  right: 0;
+  font-size: 16px;
+  letter-spacing: 3px;
+}
+kbd {
+  position: absolute;
+  bottom: -38px;
+  left: 58px;
+  width: 28px;
+  font: bold 16px/25px Arial;
+  border: 1px solid #a89b74;
+  border-radius: 7px;
+  background: #092930;
+  color: var(--ivory);
+}
+.card[aria-pressed=true] {
+  transform: translateY(var(--lift));
+  z-index: 1;
+}
+.card[aria-pressed=true] .face {
+  box-shadow: 0 0 0 5px var(--glow),0 0 24px 6px var(--glow),0 13px 18px #001317;
+}
+.pick .side0 .card:hover {
+  transform: translateY(-39px) scale(1.03);
+  z-index: 2;
+}
+.settled .card[aria-pressed=false] { filter: brightness(.68) saturate(.65) }
+.settled .card { cursor: default }

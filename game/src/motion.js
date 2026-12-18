@@ -1,0 +1,59 @@
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+export function animateDeal(board, round) {
+  if (still.matches) return;
+  for (const hand of board.querySelectorAll('.hand')) {
+    const direction = hand.classList.contains('side1') ? -1 : 1;
+    Array.from(hand.children).forEach((card, index) => {
+      const fresh = round === 0 || index >= 3;
+      const x = fresh ? 220 - 18 * index : 22;
+      card.animate([
+        { translate: x + 'px ' + direction * 45 + 'px', rotate: fresh ? 'y 96deg' : 'y 0deg', opacity: 0 },
+        { translate: '-5px 0', rotate: 'y -9deg', opacity: 1, offset: .76 },
+        { translate: '0px 0px', rotate: 'y 0deg', opacity: 1 }
+      ], { duration: fresh ? 405 : 210, delay: 58 * index, fill: 'backwards', easing: 'ease-out' });
+    });
+  }
+}
+
+export function splashPrize(board, winner, lead) {
+  const prize = board.querySelector('.pot');
+  prize.classList.add('team' + winner);
+  if (still.matches) return;
+  if (!lead) {
+    for (const reply of board.querySelectorAll('.side1 [aria-pressed=true]')) {
+      reply.animate([{translate: '0 -45px'}, {translate: '0 6px'}, {translate: '0 0'}], 290);
+    }
+  }
+  prize.animate([{scale: '.68'}, {scale: '1.14'}, {scale: '1'}], 430);
+  const score = board.querySelector('.identity.side' + winner + ' .score');
+  score.animate([{color: 'white'}, {scale: '1.3', color: '#ffce60'}, {scale: '1'}], 600);
+  for (let i = 0; i < 12; i++) {
+    const spark = document.createElement('i');
+    spark.className = 'spark';
+    board.append(spark);
+    const arc = (i - 6) * 12;
+    spark.animate([
+      { translate: '0 0' },
+      { translate: '-215px ' + arc + 'px' },
+      { translate: '-516px ' + (winner ? -160 : 220) + 'px', opacity: 0 }
+    ], { duration: 470, delay: i * 23, fill: 'both' }).onfinish = () => spark.remove();
+  }
+}
+
+export function scatterPetals(board, victory) {
+  if (still.matches) return;
+  for (let i = 0; i < 42; i++) {
+    const petal = document.createElement('i');
+    petal.className = 'petal';
+    petal.style.left = (i % 2 ? 970 : 20) + i * 71 % 290 + 'px';
+    petal.style.background = victory ? ['#f5bd57','#ff947e','#fff3bd'][i%3] : '#7cc7e4';
+    board.append(petal);
+    const drift = Math.cos(i) * 90;
+    petal.animate([
+      { translate: '0 -50px', rotate: '0deg' },
+      { translate: drift + 'px 410px', rotate: '220deg' },
+      { translate: '0 850px', rotate: '550deg' }
+    ], { duration: 2900 + i * 41, delay: -i * 481, iterations: Infinity });
+  }
+}

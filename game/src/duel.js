@@ -36,6 +36,11 @@ export function dealPond(seed) {
 }
 
 export function resolveClash(m) {
+  if (m.history.length !== m.round) throw new Error('Prize already awarded');
+  if (m.picks[0].length !== 2 || new Set(m.picks[0]).size !== 2 ||
+      !m.picks[0].every(c => m.hands[0].includes(c))) {
+    throw new Error('Choose two different koi from the current hand');
+  }
   if (!m.picks[1].length) m.picks[1] = chooseHeronPair(m);
   const power = m.picks.map(p => pairPower(p,m.tides[m.round]).power);
   const winner = power[0] === power[1] ? m.lead : Number(power[1] > power[0]);
@@ -45,6 +50,9 @@ export function resolveClash(m) {
 }
 
 export function refillHands(m) {
+  if (m.round >= prizes.length - 1 || m.history.length !== m.round + 1) {
+    throw new Error('No completed round to refill');
+  }
   m.round++;
   m.lead = 1 - m.lead;
   m.hands = m.hands.map((hand,i) =>

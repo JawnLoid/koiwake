@@ -1,77 +1,156 @@
-import { dealPond, resolveClash, refillHands } from './duel.js';
+import { dealPond, resolveClash, refillHands, prizes } from './duel.js';
 import { duelTable, titleScreen, finalScore } from './table.js';
 import { drawWaterGarden } from './pond.js';
 import { chime } from './sound.js';
 import { replayDeal } from './replay.js';
+import { animateDeal, splashPrize, scatterPetals } from './motion.js';
+import { showCounter, showTideLog } from './strategy.js';
 
-let match, phase='title', audible=true;
-const stage=document.querySelector('#stage');
-const help=document.querySelector('dialog');
-function render() {
-  stage.innerHTML=phase==='title'?titleScreen():phase==='end'?finalScore(match):duelTable(match,phase==='score');
-  stage.className=phase;
+const board = document.getElementById('stage');
+const manual = document.querySelector('dialog');
+const soundButton = document.getElementById('sound');
+let soundOn = true;
+let phase = 'title';
+let match;
+
+function playNotes(...notes) {
+  if (soundOn) chime(notes);
 }
-function chooseCard(i) {
-  if (phase!=='pick') return;
-  const pair=match.picks[0], card=match.hands[0][i];
-  if (pair.includes(card)) pair.splice(pair.indexOf(card),1);
-  else {
-    if (pair.length===2) pair.shift();
-    pair.push(card);
-  }
-  if (audible) chime([330+card.value*44]);
-  const temp=document.createElement('div');
-  temp.innerHTML=duelTable(match,false);
-  for(const selector of ['.meter.team0','#play'])
-    stage.querySelector(selector).replaceWith(temp.querySelector(selector));
-  stage.querySelectorAll('.hand.side0 button').forEach((button,j)=>
-    button.setAttribute('aria-pressed',pair.includes(match.hands[0][j])));
+
+function showTitle() {
+  phase = 'title';
+  board.className = 'title';
+  board.innerHTML = titleScreen();
 }
-function advance() {
-  if (phase==='pick') {
-    if (match.picks[0].length<2) return;
-    const winner=resolveClash(match);
-    phase='score';
-    if (audible) chime(winner?[330,220]:[440,660,880]);
-  } else if (phase==='score' && match.round===6) {
-    phase='end';
-    if (audible) chime(match.points[0]>match.points[1]?[392,494,587,784,988,1175]:[392,330,294,196]);
+
+function showResults() {
+  phase = 'end';
+  board.className = 'end';
+  board.innerHTML = finalScore(match);
+  const victory = match.points[0] > match.points[1];
+  scatterPetals(board, victory);
+}
+
+function revealHands() {
+  phase = 'pick';
+  board.className = 'pick';
+  board.innerHTML = duelTable(match, false);
+  animateDeal(board, match.round);
+  showCounter(board, match);
+}
+
+function updateSelection(position) {
+  if (phase !== 'pick') return;
+  const selected = match.picks[0];
+  const card = match.hands[0][position];
+  const index = selected.indexOf(card);
+  if (index >= 0) {
+    selected.splice(index, 1);
+    playNotes(250);
   } else {
-    if (phase==='score') refillHands(match);
-    else match=dealPond(crypto.getRandomValues(new Uint32Array(1))[0]);
-    phase='pick';
-    if (audible) chime([294,392,440]);
+    if (selected.length === 2) selected.shift();
+    selected.push(card);
+    playNotes(320 + card.value * 33);
   }
-  render();
+  const fresh = document.createElement('template');
+  fresh.innerHTML = duelTable(match, false);
+  board.querySelector('.meter.team0').replaceWith(fresh.content.querySelector('.meter.team0'));
+  board.querySelector('#play').disabled = selected.length !== 2;
+  for (const button of board.querySelectorAll('.hand.side0 .card')) {
+    const chosen = selected.includes(match.hands[0][button.dataset.index]);
+    button.setAttribute('aria-pressed', String(chosen));
+  }
+  showCounter(board, match);
 }
-stage.onclick=e=>{
-  if (e.target.closest('#play')) advance();
-  const card=e.target.closest('.side0 .card');
-  if (card) chooseCard(+card.dataset.index);
-};
-document.querySelector('#rules').onclick=()=>help.showModal();
-document.querySelector('#close').onclick=()=>help.close();
-const sound=document.querySelector('#sound');
-sound.onclick=()=>{
-  audible=!audible;
-  sound.textContent=audible?'♫ On':'♫ Off';
-  if (audible) chime([523]);
-};
-document.addEventListener('keydown',e=>{
-  if (e.repeat || help.open || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key==='Enter') { e.preventDefault(); advance(); }
-  if (e.key==='Escape' && phase==='end') { phase='title'; render(); }
-  if (e.key==='?' || e.key==='h') help.showModal();
-  if (e.key==='m') sound.click();
-  if (/^[1-5]$/.test(e.key)) chooseCard(+e.key-1);
+
+function awardTide() {
+  if (match.picks[0].length !== 2) return;
+  const winner = resolveClash(match);
+  phase = 'score';
+  board.className = 'settled';
+  board.innerHTML = duelTable(match, true);
+  splashPrize(board, winner, match.lead);
+  if (winner === 0) playNotes(440, 554, 659, 880);
+  else playNotes(349, 294, 220);
+}
+
+function advance() {
+  if (phase === 'pick') {
+    awardTide();
+    return;
+  }
+  if (phase === 'score') {
+    if (match.history.length === prizes.length) {
+      showResults();
+      if (match.points[0] > match.points[1]) playNotes(392, 494, 587, 784, 988, 1175);
+      else playNotes(392, 330, 294, 196);
+      return;
+    }
+    refillHands(match);
+  } else {
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+    match = dealPond(seed);
+  }
+  revealHands();
+  playNotes(294, 392, 440);
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  soundButton.textContent = soundOn ? '♫ On' : '♫ Off';
+  soundButton.setAttribute('aria-pressed', String(soundOn));
+  playNotes(523);
+}
+
+function inspectRounds() {
+  if (phase !== 'title') showTideLog(match);
+}
+
+board.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled) return;
+  if (button.id === 'play') advance();
+  if (button.id === 'journal') inspectRounds();
+  if (button.matches('.side0 .card')) updateSelection(Number(button.dataset.index));
 });
-function fitTable() {
-  document.querySelector('main').style.transform='scale('+Math.min(innerWidth/1280,innerHeight/800)+')';
+document.getElementById('rules').onclick = () => manual.showModal();
+document.getElementById('close').onclick = () => manual.close();
+soundButton.onclick = toggleSound;
+
+document.addEventListener('keydown', event => {
+  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  const key = event.key.toLowerCase();
+  if (key === 'enter') {
+    event.preventDefault();
+    advance();
+  } else if (key >= '1' && key <= '5' && key.length === 1) {
+    updateSelection(Number(key) - 1);
+  } else if (key === 'escape' && phase === 'end') {
+    showTitle();
+  } else if (key === 'h' || key === '?') {
+    manual.showModal();
+  } else if (key === 'm') {
+    toggleSound();
+  } else if (key === 'j') {
+    inspectRounds();
+  }
+});
+
+function fitWindow() {
+  const scale = Math.min(innerWidth / 1280, innerHeight / 800);
+  document.querySelector('main').style.transform = 'scale(' + scale + ')';
 }
-window.onresize=fitTable;
-fitTable();
+
+window.addEventListener('resize', fitWindow);
+fitWindow();
 drawWaterGarden();
-const query=new URLSearchParams(location.search);
-const replay=replayDeal(query.get('shot'),Number(query.get('seed')));
-if (replay) ({match,phase}=replay);
-render();
+const params = new URLSearchParams(location.search);
+const replay = replayDeal(params.get('shot'), Number(params.get('seed')));
+if (replay) {
+  match = replay.match;
+  if (replay.phase === 'pick') revealHands();
+  else showResults();
+} else {
+  showTitle();
+}

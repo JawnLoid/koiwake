@@ -1,0 +1,96 @@
+.splash {
+  position: absolute;
+  inset: 0;
+  padding-top: 337px;
+  background: radial-gradient(ellipse at center,#031519 4%,#001b20aa 42%,transparent 75%);
+  text-shadow: 0 5px 6px #001419;
+}
+.fan {
+  position: absolute;
+  top: 414px;
+  left: 50%;
+  transform: scale(1.14);
+}
+.fan .card { position: absolute; top: -107px; left: -75px }
+.splash h1 {
+  position: relative;
+  font: bold 148px/1.2 Georgia;
+  letter-spacing: 6px;
+  color: var(--gold);
+  text-shadow: 0 5px #854227,0 10px 15px #001317;
+  animation: land .6s;
+}
+.splash h3 { font-size: 24px; letter-spacing: 8px }
+.splash .gold {
+  margin: 42px auto 24px;
+  min-width: 290px;
+  font-size: 34px;
+}
+.splash.result { padding-top: 54px }
+.result .champion {
+  width: 198px;
+  height: 198px;
+  background: #09434b;
+  animation: land .65s;
+}
+.result h1 { text-transform: uppercase; font-size: 124px }
+.win h1 { color: var(--aqua) }
+.loss h1 { color: var(--coral) }
+.result h2 { font-size: 48px }
+.track {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 28px;
+}
+.track b {
+  font-size: 30px;
+  border-radius: 50%;
+  border: 2px solid;
+  width: 50px;
+  line-height: 46px;
+  background: #001c24;
+}
+.spark, .petal {
+  position: absolute;
+  pointer-events: none;
+  width: 13px;
+  height: 20px;
+  top: 0;
+  border-radius: 100% 0;
+  opacity: .82;
+}
+.spark {
+  left: 640px;
+  top: 400px;
+  height: 13px;
+  background: #fff4be;
+  box-shadow: 0 0 17px gold;
+}
+@keyframes land {
+  from { opacity: 0; transform: scale(1.5) }
+  70% { transform: scale(.92) }
+}
+dialog {
+  width: min(560px,94vw);
+  background: #072d30;
+  color: var(--ivory);
+  border: 3px double var(--gold);
+  border-radius: 24px;
+  padding: 32px;
+  line-height: 1.45;
+}
+dialog::backdrop { background: #001015cc }
+dialog h2, dialog b { color: var(--gold) }
+dialog p { margin: 16px 0 }
+.list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #001b22;
+  padding: 12px;
+}
+.ledger { width: min(700px,95vw) }
+.ledger table { width: 100%; text-align: center }
+.ledger td { border-top: 1px solid #50807a; padding: 4px }
+.ledger td div { font: 14px Arial }

@@ -1,5 +1,5 @@
 ﻿
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,22 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// The cover, title and both results must survive a fresh checkout.
+const shotList: { name: string; query: string }[] =
+  JSON.parse(readFileSync(join(here, 'shots.json'), 'utf8'));
+const renders = readdirSync(join(here, 'screenshots')).sort();
+const requiredStates = ['play', 'start', 'win', 'loss'];
+if (renders.length !== requiredStates.length || shotList.length !== renders.length) {
+  throw new Error('Expected four browser captures of Koiwake');
+}
+for (const [index, file] of renders.entries()) {
+  const entry = shotList[index];
+  const state = new URLSearchParams(entry.query).get('shot');
+  if (file !== entry.name || state !== requiredStates[index]) {
+    throw new Error('Screenshot order disagrees with shots.json at ' + file);
+  }
+}
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
@@ -26,10 +42,11 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 try {
-  writeFileSync(
-    join(out, 'dossier.json'),
-    buildDossier(out, caps),
-  );
+  const dossier = buildDossier(out, caps);
+  if (Buffer.byteLength(dossier) > 1572864) {
+    throw new Error('Dossier exceeds the competition limit of 1.5 MiB');
+  }
+  writeFileSync(join(out, 'dossier.json'), dossier);
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   // buildDossier stops at its first refusal; print every one, each path with the cap it is over, and exit 1. The
