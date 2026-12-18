@@ -13,8 +13,8 @@
   --glow: var(--coral);
 }
 .hand.side0 {
-  bottom: 75px;
-  --lift: -19px;
+  bottom: 95px;
+  --lift: -4px;
   --glow: var(--aqua);
 }
 .card {
@@ -89,15 +89,44 @@
 }
 kbd {
   position: absolute;
-  bottom: -38px;
-  left: 58px;
-  width: 28px;
-  font: bold 16px/25px Arial;
-  border: 1px solid #a89b74;
-  border-radius: 7px;
+  bottom: 5px;
+  left: 9px;
+  width: 23px;
+  font: bold 14px/21px Arial;
+  border: 1px solid #ffdf96;
+  border-radius: 6px;
   background: #092930;
   color: var(--ivory);
 }
+.side0 .card:last-child kbd { left: auto; right: 9px }
+.side0 .card:first-child kbd { left: 5px }
+.hand .face {
+  background:
+    linear-gradient(125deg, transparent 15%,#fff9 22%,transparent 37%),
+    radial-gradient(ellipse at center,#fffbeb 45%,#fff3cd 72%,#edc27c);
+}
+.hand .face:before {
+  background:
+    linear-gradient(45deg, currentColor 25%, transparent 26%) bottom left,
+    linear-gradient(-45deg, currentColor 25%, transparent 26%) bottom right,
+    linear-gradient(135deg, currentColor 25%, transparent 26%) top left,
+    linear-gradient(-135deg, currentColor 25%, transparent 26%) top right;
+  background-repeat: no-repeat;
+  background-size: 13px 13px;
+}
+.wakePath {
+  position: absolute;
+  width: 784px;
+  height: 86px;
+  top: -56px;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px #450710);
+}
+.wakePath .current {
+  stroke-dasharray: 5 21;
+  animation: drift 1.2s linear infinite;
+}
+@keyframes drift {to {stroke-dashoffset:-52}}
 .card[aria-pressed=true] {
   transform: translateY(var(--lift));
   z-index: 1;
@@ -120,7 +149,7 @@ kbd {
   box-shadow: 0 2px 8px #0007;
 }
 .pick .side0 .card:hover {
-  transform: translateY(-39px) scale(1.03);
+  transform: translateY(-10px) scale(1.025);
   z-index: 2;
 }
 .settled .card[aria-pressed=false] { filter: brightness(.68) saturate(.65) }

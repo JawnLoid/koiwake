@@ -3,9 +3,74 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dealPond, resolveClash, refillHands, turnTide, prizes } from '../game/src/duel.js';
 import { orderedPairs, scoreOrderedPair as pairPower, incomingWake, evaluatePlay, reversePair } from '../game/src/wake.js';
-import { chooseHeronPair } from '../game/src/heron.js';
+import { chooseRivalPair } from '../game/src/rival.js';
 import { replayDeal } from '../game/src/replay.js';
 import { startShrineRun, chooseNextCharm, shrines, offerings, canAdvance } from '../game/src/shrines.js';
+import { forecastReserve, queueReserve, showQueuedOrBest } from '../game/src/forecast.js';
+import { dealTrial, solvedTrial, trials } from '../game/src/trials.js';
+
+test('all five trials have one solution across card orders and tide swaps', () => {
+  assert.equal(trials.length,5);
+  trials.forEach((trial,index) => {
+    let solutions = 0;
+    for (const swap of [false,true]) {
+      for (const pair of orderedPairs([0,1,2,3,4])) {
+        const m = dealTrial(index);
+        if (swap) turnTide(m);
+        m.picks[0] = pair.map(slot=>m.hands[0][slot]);
+        assert.equal(solvedTrial(m),false);
+        resolveClash(m);
+        if (solvedTrial(m)) solutions++;
+      }
+    }
+    assert.equal(solutions,1,'Opening '+trial.seed);
+  });
+});
+
+test('queued reserve uses only kept cards, with the same power after drawing', () => {
+  const {match:m} = replayDeal('play',8300,'shrines');
+  const best = forecastReserve(m);
+  assert.equal(best.power,15);
+  m.deck.reverse();
+  m.tides[m.round+2] = (m.tides[m.round+2]+1)%4;
+  assert.deepEqual(forecastReserve(m),best);
+  queueReserve(m);
+  assert.deepEqual(m.queued,best.pair);
+  queueReserve(m);
+  assert.ok(!m.queued);
+  queueReserve(m);
+  turnTide(m);
+  assert.ok(!m.queued);
+  turnTide(m);
+  queueReserve(m);
+  resolveClash(m);
+  refillHands(m);
+  assert.deepEqual(m.picks[0],best.pair);
+  assert.equal(evaluatePlay(m,0).power,best.power);
+  assert.ok(!m.queued);
+  queueReserve(m);
+  resolveClash(m);
+  refillHands(m);
+  assert.equal(forecastReserve(m),null);
+});
+
+test('a surprise Echo changes the estimate without replacing the queued cards', () => {
+  for (const [second,estimate,revealed,maximum] of [[1,20,20,24],[3,24,28,28]]) {
+    const {match:m} = replayDeal('play',8300,'shrines');
+    resolveClash(m);
+    refillHands(m);
+    m.picks[0] = [m.hands[0][0],m.hands[0][second]];
+    queueReserve(m);
+    const plan = showQueuedOrBest(m);
+    assert.equal(plan.power,estimate);
+    resolveClash(m);
+    assert.equal(showQueuedOrBest(m).power,revealed);
+    assert.equal(forecastReserve(m).power,maximum);
+    refillHands(m);
+    assert.deepEqual(m.picks[0],plan.pair);
+    assert.equal(evaluatePlay(m,0).power,revealed);
+  }
+});
 
 test('rank, suit and tide bonuses stack independently', () => {
   const koi = (value, suit=1) => ({ value, suit });
@@ -137,10 +202,10 @@ test('the four guardians never inspect future draws or unrevealed tides', () => 
   for(let stage=0;stage<4;stage++) {
     const run = {...startShrineRun(6), stage, path:Array(stage).fill(0)};
     const game = dealPond(6,run);
-    const before = chooseHeronPair(game,prizes);
+    const before = chooseRivalPair(game,prizes);
     game.deck = [];
     game.tides = game.tides.slice(0,2);
-    assert.deepEqual(chooseHeronPair(game,prizes),before);
+    assert.deepEqual(chooseRivalPair(game,prizes),before);
   }
 });
 
@@ -161,10 +226,10 @@ test('the cover shows a narrow counter that loses when reversed', () => {
 
 test('Heron acts without knowing hidden draws or future tides', () => {
   const game = dealPond(715);
-  const move = chooseHeronPair(game, prizes);
+  const move = chooseRivalPair(game, prizes);
   game.deck.reverse();
   game.tides = game.tides.slice(0,2);
-  assert.deepEqual(chooseHeronPair(game, prizes), move);
+  assert.deepEqual(chooseRivalPair(game, prizes), move);
 });
 
 test('a second card can set up a run and a wake at the same time', () => {

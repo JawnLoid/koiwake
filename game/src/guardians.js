@@ -79,15 +79,25 @@ export function spiritPrint(suit, rank, koi, id) {
     [lilyFrog, jadeMantis, mossStag]
   ];
   const painting = families[suit][Math.floor((rank-1)/3)]();
+  const season = (rank-1)%3;
   let stars = '';
   for (let i=0;i<16;i++) {
-    stars += '<path transform="translate('+((i*41)%144)+' '+(i*29%108+15)+')" d="M-3 0L0 6L3 0L0 -6Z"/>';
+    const x = (i*41 + rank*19)%144;
+    const y = (i*29 + rank*7)%104+17;
+    stars += '<path transform="translate('+x+' '+y+')" d="M-3 0L0 6L3 0L0 -6Z"/>';
   }
+  const weather = [
+    '<path fill="#fff4c3" d="M0 42H35L16 45H0ZM144 24H108L125 27H144ZM144 50H102L138 54H144Z"/>',
+    '<g stroke="#fffadc" stroke-width="2" fill="none"><circle cx="72" cy="61" r="57"/><path d="M0 61H144M6 54H138"/></g>',
+    '<g fill="#fff1ba" opacity=".65">'+Array.from({length:19},(_,i)=>
+      '<path transform="rotate('+i*20+' 72 61)" d="M72 61L67 2L77 2Z"/>').join('')+'</g>'
+  ];
   return `<svg class="woodcut" viewBox="0 0 144 144" aria-hidden="true">
     <linearGradient id="${id}" x2="0" y2="1">
       <stop stop-color="${sky}"/><stop offset=".5" stop-color="${middle}"/><stop offset="1" stop-color="${shadow}"/>
     </linearGradient>
     <path d="M0 16Q72 -15 144 16V144H0Z" fill="url(#${id})"/>
+    ${weather[season]}
     <circle cx="72" cy="61" r="49" fill="#fff6b5" opacity=".88"/>
     <circle cx="72" cy="61" r="53" fill="none" stroke="#fff9d6"/>
     <path d="M0 96L25 68L46 83L90 62L107 80L131 52L144 65V144H0Z" fill="${shadow}" opacity=".6"/>

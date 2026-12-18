@@ -1,4 +1,4 @@
-import { chooseHeronPair } from './heron.js';
+import { chooseRivalPair } from './rival.js';
 import { evaluatePlay } from './wake.js';
 import { powersForDuel, shrines, shrineSeed } from './shrines.js';
 
@@ -24,12 +24,12 @@ export function dealPond(seed, run = null) {
   const match = {dealNumber,deck, tides, run, rival, powers:powersForDuel(run),
     hands:[deck.splice(0,5),deck.splice(0,5)],
     points:[0,0], round:0, history:[], lead:1, picks:[[],[]], eddyRound:null};
-  match.picks[1] = chooseHeronPair(match, prizes);
+  match.picks[1] = chooseRivalPair(match, prizes);
   return match;
 }
 
 // The player can preview the trade and undo it until the pair is committed.
-// Heron must stand by a pair it has already exposed.
+// Every rival must stand by a pair it has already exposed.
 export function canTurnTide(m) {
   return m.round < prizes.length-1 && m.history.length === m.round &&
     (m.eddyRound === null || m.eddyRound === m.round);
@@ -42,6 +42,7 @@ export function turnTide(m) {
   m.tides[i] = m.tides[i+1];
   m.tides[i+1] = current;
   m.eddyRound = m.eddyRound === null ? i : null;
+  m.queued = null;
   return true;
 }
 
@@ -51,7 +52,7 @@ export function resolveClash(m) {
       !m.picks[0].every(c => m.hands[0].includes(c))) {
     throw new Error('Choose two different cards from the current hand');
   }
-  if (!m.picks[1].length) m.picks[1] = chooseHeronPair(m, prizes);
+  if (!m.picks[1].length) m.picks[1] = chooseRivalPair(m, prizes);
   const power = m.picks.map((pair,side) => evaluatePlay(m,side,pair).power);
   const winner = power[0] === power[1] ? m.lead : Number(power[1] > power[0]);
   m.points[winner] += prizes[m.round];
@@ -67,6 +68,7 @@ export function refillHands(m) {
   m.lead = 1 - m.lead;
   m.hands = m.hands.map((hand,i) =>
     hand.filter(c => !m.picks[i].includes(c)).concat(m.deck.splice(0,2)));
-  m.picks = [[],[]];
-  if (m.lead) m.picks[1] = chooseHeronPair(m, prizes);
+  m.picks = [m.queued || [],[]];
+  m.queued = null;
+  if (m.lead) m.picks[1] = chooseRivalPair(m, prizes);
 }

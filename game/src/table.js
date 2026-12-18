@@ -2,23 +2,42 @@ import { suits, prizes, canTurnTide } from './duel.js';
 import { incomingWake, evaluatePlay } from './wake.js';
 import { crest, cardFace, paintedKoi, rivalPortrait } from './ink.js';
 import { shrines, offerings, canAdvance } from './shrines.js';
+import { showQueuedOrBest } from './forecast.js';
+import { solvedTrial, trials } from './trials.js';
 
 function portrait(m, side) {
   const score = m.points[side];
   const power = m.powers[side];
   const label = power ? `<div class="gift"><b>${power.name} +${power.points}</b><span>${power.condition}</span></div>` : '';
+  const task = side ? 'Beat my pair' : 'Keep ≥ '+m.trial?.target;
   return `<aside class="identity side${side} ${m.run?'campaign':''}">
     <div class="avatar">${side?rivalPortrait(m.rival):paintedKoi(1)}</div>
-    <h3>${side?m.rival.name:'You'}</h3><div class="score">${score}<small> / 12 PTS</small></div>
-    ${score>=12?'<div class="goal">Secured</div>':label}</aside>`;
+    <h3>${side?m.rival.name:'You'}</h3><div class="score">${m.trial?'<span>'+task+'</span>':score+'<small> / 12 PTS</small>'}</div>
+    ${label || (score>=12?'<div class="goal">Secured</div>':'')}</aside>`;
+}
+
+function rivalLead(hand, pair) {
+  if (pair.length !== 2) return '';
+  const [start,end] = pair.map(card => 78 + hand.indexOf(card)*157);
+  const mid = (start + end)/2;
+  const direction = Math.sign(end-start);
+  const line = 'M'+start+' 83 Q'+start+' 18 '+mid+' 18 T'+end+' 83';
+  return `<svg class="wakePath" viewBox="0 0 784 86" aria-hidden="true" fill="none">
+    <path d="${line}" stroke="#8b3a29" stroke-width="7"/>
+    <path d="${line}" stroke="#ffab78" stroke-width="4"/>
+    <path class="current" d="${line}" stroke="#fff2ac" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(${mid} 18) scale(${direction} 1)" fill="#ffdb82" stroke="#713421" stroke-width="2">
+      <path d="M-19 -10L5 0L-19 10L-13 0ZM1 -10L25 0L1 10L7 0Z"/></g>
+  </svg>`;
 }
 
 function openHand(m,side) {
-  return '<div class="hand side'+side+'">'+m.hands[side].map((card,i) => {
+  const trail = side ? rivalLead(m.hands[side],m.picks[side]) : '';
+  return '<div class="hand side'+side+'">'+trail+m.hands[side].map((card,i) => {
     const selected = m.picks[side].includes(card);
     const order = m.picks[side].indexOf(card) + 1;
     return `<button class="card" data-id="${card.id}" data-index="${i}" data-order="${order}" aria-pressed="${selected}" ${side?'disabled':''}
-      style="--i:${i};--angle:${(i-2)*4*(side?-1:1)}deg;--y:${(i-2)**2*6*(side?-1:1)}px">
+      style="--i:${i};--angle:${(i-2)*4*(side?-1:1)}deg;--y:${(i-2)**2*(side?-6:2)}px">
       ${cardFace(card,suits[card.suit],side?'':i+1)}</button>`;
   }).join('')+'</div>';
 }
@@ -46,14 +65,36 @@ function reverseButton(m) {
   return '<button id="reverse" '+(ready?'':'disabled')+'>Reverse · R'+(ready?' → '+flipped:'')+'</button>';
 }
 
+function reserveRibbon(m, resolved) {
+  const best = showQueuedOrBest(m);
+  const mini = c => '<b class="suit'+c.suit+'">'+c.value+crest(c.suit)+'</b>';
+  let content = 'Pick two cards to see your strongest pair for next tide';
+  if (m.round === 6) content = 'Final tide  ·  No cards carry over';
+  else if (m.trial && resolved) {
+    content = solvedTrial(m) ? '✦  Solved  ·  '+best.power+' in reserve  ·  '+best.bonuses.map(b=>b[0]).join(' + ') : m.trial.hint;
+  } else if (best) {
+    const cards = best.pair.map(mini).join(' → ');
+    const action = m.trial ? 'Goal ≥ '+m.trial.target :
+      resolved ? (m.queued?'Queued':'') : '<button id="queue" aria-pressed="'+!!m.queued+'">'+(m.queued?'Unqueue':'Queue')+' · F</button>';
+    content = `<span>Next tide</span> ${cards} <strong>= ${best.power} power</strong> ${action}`;
+  } else if (m.trial) content = 'Win this tide and leave at least '+m.trial.target+' power in reserve';
+  return '<div class="forecast" aria-live="polite">'+content+'</div>';
+}
+
 export function duelTable(m,resolved) {
   const tide=m.tides[m.round], next=m.tides[m.round+1];
   const result=m.history.at(-1);
-  return `<div class="brand ${m.run?'chapter':''}">${m.run?'Shrine '+(m.run.stage+1)+' / 4':'KOIWAKE'}</div>
+  const trial = m.trial;
+  const cleared = trial && resolved && solvedTrial(m);
+  const complete = cleared && trial.index === trials.length-1;
+  const title = trial ? 'Trial '+(trial.index+1)+' / '+trials.length : m.run?'Shrine '+(m.run.stage+1)+' / 4':'KOIWAKE';
+  const nextAction = trial ? complete?'Title':cleared?'Next trial':'Retry trial' : m.round===6?'Results':'Next tide';
+  const verdict = trial ? complete?'All cleared':cleared?'Solved':result?.winner?'Outplayed':'Short reserve' : result?.winner?m.rival.name+' wins':'You win';
+  return `<div class="brand ${m.run||trial?'chapter':''}">${title}</div>
     ${portrait(m,1)}${openHand(m,1)}
     <div class="band">${powerMeter(m,1)}
-    <div class="pot"><h3>Round ${m.round+1} / 7</h3><b>${prizes[m.round]} PTS</b>
-    <small>${resolved?(result.winner?m.rival.name+' wins':'You win'):'AT STAKE'}</small></div>
+    <div class="pot"><h3>${trial?'Reserve':'Round '+(m.round+1)+' / 7'}</h3><b>${trial?'≥ '+trial.target:prizes[m.round]+' PTS'}</b>
+    <small>${resolved?verdict:trial?'AND WIN':'AT STAKE'}</small></div>
     ${powerMeter(m,0)}</div>
     ${portrait(m,0)}${openHand(m,0)}
     <div class="tide"><h3>Tide bonus</h3>
@@ -62,10 +103,11 @@ export function duelTable(m,resolved) {
     <div class="action">${next==null?'Final tide':`Next &nbsp; <span class="suit${next}">${crest(next)} ${suits[next]}</span> · ${prizes[m.round+1]} pts`}
       ${canTurnTide(m)?'<button id="eddy" title="Eddy swaps the current and next suits once per duel">'+(m.eddyRound===null?'Swap tides':'Undo swap')+' · E</button>':''}
       ${resolved?'':reverseButton(m)}
-      <button class="gold" id="play" ${m.picks[0].length!==2?'disabled':''}>${resolved?m.round===6?'Results':'Next tide':'Play pair'}</button>
+      <button class="gold" id="play" ${m.picks[0].length!==2?'disabled':''}>${resolved?nextAction:'Play pair'}</button>
       <small>ENTER ↵</small>
       ${resolved ? '<div class="hint">'+(result.power[0]===result.power[1]?'Lead breaks the tie':'Margin · '+Math.abs(result.power[0]-result.power[1]))+'</div>' : ''}</div>
-      <button class="log" id="journal">Tide log · J</button>`;
+      ${reserveRibbon(m,resolved)}
+      ${trial?'<button class="log" id="home">Leave · Esc</button>':'<button class="log" id="journal">Tide log · J</button>'}`;
 }
 
 export function titleScreen() {
@@ -75,6 +117,7 @@ export function titleScreen() {
     <div class="modes">
       <button class="gold" id="play">Quick Duel<small>Enter · vs Heron</small></button>
       <button class="gold" id="run">Shrine Run<small>S · 4 rivals</small></button>
+      <button class="gold" id="trials">Tide Trials<small>T · 5 puzzles</small></button>
     </div><p>Pick a pair. Chain its suits. Win the tide.</p></div>`;
 }
 

@@ -1,6 +1,7 @@
 @import "./cards.css";
 @import "./screens.css";
 @import "./shrines.css";
+@import "./forecast.css";
 
 :root {
   --gold: #ffda85;
@@ -140,6 +141,8 @@ small { font-size: 15px }
   text-align: left;
 }
 .meter.team0 { flex-direction: row-reverse; text-align: right }
+.meter { --aura: #b74838 }
+.meter.team0 { --aura: #12a393 }
 .power {
   font: bold 69px Georgia;
   border: 2px solid;
@@ -148,7 +151,9 @@ small { font-size: 15px }
   line-height: 94px;
   text-align: center;
   border-radius: 50%;
-  background: #00171eee;
+  background: radial-gradient(circle, #03171e 51%, var(--aura) 111%);
+  box-shadow: 0 0 0 3px #081c22,0 0 0 4px currentColor,0 0 18px var(--aura);
+  text-shadow: 0 4px 3px #001218;
 }
 .meter h3 { font-size: 22px }
 .combo { font: bold 22px Georgia; margin-top: 6px; color: var(--ivory) }
@@ -158,14 +163,15 @@ small { font-size: 15px }
 .pot {
   width: 197px;
   margin: 0 6px;
-  padding: 17px 0;
-  background: linear-gradient(#574021, #281e14);
+  padding: 11px 0;
+  background: radial-gradient(ellipse at top, #895126, #382012 90%);
   border: 3px double var(--gold);
   border-radius: 50% / 18%;
   color: var(--gold);
   box-shadow: 0 0 20px #0008;
 }
-.pot b { display: block; font-size: 45px }
+.pot b { display: block; font-size: 43px; white-space: nowrap }
+.pot b:before,.pot b:after { content:'✦'; font-size:14px; margin:0 5px; vertical-align:8px }
 .team1 { color: var(--coral) }
 .team0 { color: var(--aqua) }
 .tide, .action {

@@ -7,6 +7,8 @@ import { replayDeal } from './replay.js';
 import { animateDeal, rememberPositions, splashPrize, scatterPetals } from './motion.js';
 import { showCounter, showTideLog } from './strategy.js';
 import { reversePair } from './wake.js';
+import { queueReserve } from './forecast.js';
+import { dealTrial, solvedTrial, trials } from './trials.js';
 
 const board = document.getElementById('stage');
 const manual = document.querySelector('dialog');
@@ -53,6 +55,20 @@ function showTitle() {
   board.innerHTML = titleScreen();
 }
 
+function startTrial(index) {
+  if (index === trials.length) return showTitle();
+  match = dealTrial(index);
+  revealHands();
+  playNotes(392, 494, 587);
+}
+
+function planAhead() {
+  if (phase !== 'pick' || match.trial || match.round === 6 || match.picks[0].length !== 2) return;
+  queueReserve(match);
+  refreshPreview();
+  playNotes(match.queued ? 660 : 440);
+}
+
 function showResults() {
   phase = 'end';
   board.className = 'end';
@@ -74,6 +90,7 @@ function revealHands() {
 
 function updateSelection(position) {
   if (phase !== 'pick') return;
+  match.queued = null;
   const selected = match.picks[0];
   const card = match.hands[0][position];
   const index = selected.indexOf(card);
@@ -95,6 +112,7 @@ function refreshPreview() {
   board.querySelector('.meter.team0').replaceWith(fresh.content.querySelector('.meter.team0'));
   board.querySelector('#play').disabled = selected.length !== 2;
   board.querySelector('#reverse').replaceWith(fresh.content.querySelector('#reverse'));
+  board.querySelector('.forecast').replaceWith(fresh.content.querySelector('.forecast'));
   for (const button of board.querySelectorAll('.hand.side0 .card')) {
     const order = selected.indexOf(match.hands[0][button.dataset.index]) + 1;
     button.dataset.order = order;
@@ -105,6 +123,7 @@ function refreshPreview() {
 
 function flipOrder() {
   if (phase !== 'pick' || !reversePair(match)) return;
+  match.queued = null;
   refreshPreview();
   playNotes(587, 440);
 }
@@ -115,8 +134,10 @@ function awardTide() {
   phase = 'score';
   board.className = 'settled';
   board.innerHTML = duelTable(match, true);
-  splashPrize(board, winner, match.lead);
-  if (winner === 0) playNotes(440, 554, 659, 880);
+  const success = match.trial ? solvedTrial(match) : winner === 0;
+  splashPrize(board, success ? 0 : 1, match.lead);
+  if (match.trial && success && match.trial.index === trials.length-1) scatterPetals(board,true);
+  if (success) playNotes(440, 554, 659, 880);
   else playNotes(349, 294, 220);
 }
 
@@ -139,6 +160,7 @@ function advance() {
     return;
   }
   if (phase === 'score') {
+    if (match.trial) return startTrial(match.trial.index + Number(solvedTrial(match)));
     if (match.history.length === prizes.length) {
       showResults();
       if (match.points[0] > match.points[1]) playNotes(392, 494, 587, 784, 988, 1175);
@@ -190,6 +212,8 @@ board.addEventListener('click', event => {
   if (button.id === 'reshuffle') reshuffleShrine();
   if (button.id === 'home') showTitle();
   if (button.id === 'run') enterGate();
+  if (button.id === 'trials') startTrial(0);
+  if (button.id === 'queue') planAhead();
   if (button.id === 'challenge') challengeGuardian();
   if (button.hasAttribute('data-charm')) challengeGuardian(Number(button.dataset.charm));
   if (button.matches('.side0 .card')) updateSelection(Number(button.dataset.index));
@@ -204,6 +228,10 @@ document.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
   if (key === 's' && phase === 'title') {
     enterGate();
+  } else if (key === 't' && phase === 'title') {
+    startTrial(0);
+  } else if (key === 'f') {
+    planAhead();
   } else if (phase === 'gate' && journey.stage && ['1','2'].includes(key)) {
     challengeGuardian(Number(key)-1);
   } else if (key === 'enter') {
@@ -211,7 +239,7 @@ document.addEventListener('keydown', event => {
     advance();
   } else if (key >= '1' && key <= '5' && key.length === 1) {
     updateSelection(Number(key) - 1);
-  } else if (key === 'escape' && ['gate','end'].includes(phase)) {
+  } else if (key === 'escape' && (['gate','end'].includes(phase) || match?.trial)) {
     showTitle();
   } else if (key === 'h' || key === '?') {
     manual.showModal();

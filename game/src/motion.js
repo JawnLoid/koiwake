@@ -13,7 +13,7 @@ export function animateDeal(board, previous) {
   const zoom = board.getBoundingClientRect().width / board.offsetWidth;
   for (const hand of board.querySelectorAll('.hand')) {
     const direction = hand.classList.contains('side1') ? -1 : 1;
-    Array.from(hand.children).forEach((card, index) => {
+    hand.querySelectorAll('.card').forEach((card, index) => {
       const from = previous.get(card.dataset.id);
       if (from) {
         const to = card.getBoundingClientRect();
@@ -38,6 +38,15 @@ export function splashPrize(board, winner, lead) {
   const prize = board.querySelector('.pot');
   prize.classList.add('team' + winner);
   if (still.matches) return;
+  for (const card of board.querySelectorAll('.side'+winner+' .card[aria-pressed=true]')) {
+    const order = Number(card.dataset.order)-1;
+    card.animate([
+      {scale:1, filter:'brightness(1)'},
+      {scale:1.055, filter:'brightness(1.34)', offset:.32},
+      {scale:.98, filter:'brightness(1.05)', offset:.73},
+      {scale:1, filter:'brightness(1)'}
+    ], {duration:480, delay:order*110, easing:'ease-out'});
+  }
   if (!lead) {
     for (const reply of board.querySelectorAll('.side1 [aria-pressed=true]')) {
       reply.animate([{translate: '0 -45px'}, {translate: '0 6px'}, {translate: '0 0'}], 290);

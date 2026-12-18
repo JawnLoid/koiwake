@@ -1,0 +1,45 @@
+.forecast {
+  position: absolute;
+  bottom: 18px;
+  left: 247px;
+  width: 786px;
+  height: 53px;
+  border-radius: 30px;
+  border: 1px solid #b69859;
+  box-shadow: inset 0 0 0 3px #06222c, inset 0 0 0 4px #97734370, 0 4px 14px #081520;
+  background: linear-gradient(90deg, #0d393e, #031f29 35%, #031f29 65%, #0d393e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 17px;
+  font: bold 20px Georgia;
+  color: #fff1cc;
+}
+.forecast span {
+  font: bold 17px Arial;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.forecast strong { color: var(--gold); font-size: 24px }
+.forecast b { font: bold 28px Georgia }
+.forecast svg { width: 25px; vertical-align: -2px; margin-left: 4px }
+#queue {
+  border: 1px solid var(--aqua);
+  border-radius: 18px;
+  padding: 6px 22px;
+  color: var(--aqua);
+  font: bold 17px Arial;
+  background: #073843;
+}
+#queue:hover, #queue[aria-pressed=true] { color: #00282e; background: var(--aqua) }
+.forecast:has(#queue[aria-pressed=true]) b { animation: reserve .35s ease-out }
+@keyframes reserve {
+  35% { transform: translateY(-6px) scale(1.16); filter: brightness(1.4) }
+}
+.modes #trials {
+  background: linear-gradient(#09766d,#024451);
+  box-shadow: 0 5px #042032,0 9px 20px #001318;
+  color: #ffefc6;
+}
+.identity .score span { font: bold 24px Georgia }
+#stage #home.log { margin:0; bottom:46px; left:42px }

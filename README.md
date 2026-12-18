@@ -26,6 +26,16 @@ Pick two cards with the mouse or keys 1–5. Press Enter to commit, then Enter t
 * H opens the rules, J shows the tide log and M toggles sound.
 * After a Quick Duel, D retries the same deal and Enter shuffles a new deck.
 
+## Plan two tides
+
+Choose a pair and check the forecast below your hand. It compares all six orders of two cards from the three you’ll keep. It uses the next tide and your outgoing Wake. Echo counts only when the rival has shown a pair.
+
+Click Queue or press F to have those two cards selected after the draw. You can still change them. Press F again to cancel, or try a different pair, order or tide. Against Dragon, the narrow win below leaves Sun 8 and Leaf 3 for 15 power next tide.
+
+## Tide Trials
+
+Press T to play five single-turn puzzles. Beat Heron while keeping the indicated power for the following tide. Each deal has one solution among 40 combinations of card order and tide swap. A missed attempt gives a hint. Press Enter to retry or continue, or Esc to leave.
+
 ## Shrine Run
 
 Press S at the title, then Enter to face Fox. Each guardian changes how you value a pair. Fox gains 3 for two odd ranks, Stag gains 3 for a shared suit, Owl gains 5 for a sum of 10, and Dragon gains 4 for starting on your Wake.

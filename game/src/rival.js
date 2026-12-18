@@ -51,7 +51,7 @@ function anticipateTideSwap(match, move, reply, prizes) {
   return Math.min(normal, eddy + .6);
 }
 
-export function chooseHeronPair(match, prizes) {
+export function chooseRivalPair(match, prizes) {
   const leads = match.lead === 1;
   const replies = options(match, 0, leads ? orderedPairs(match.hands[0]) : [match.picks[0]]);
   const choices = options(match, 1, orderedPairs(match.hands[1]));
