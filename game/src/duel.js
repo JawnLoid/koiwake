@@ -30,9 +30,26 @@ export function dealPond(seed) {
   const tides = [randomIndex(4)];
   for (let i=1;i<7;i++) tides.push((tides.at(-1)+1+randomIndex(3))%4);
   const match = {deck, tides, hands:[deck.splice(0,5),deck.splice(0,5)],
-    points:[0,0], round:0, history:[], lead:1, picks:[[],[]]};
+    points:[0,0], round:0, history:[], lead:1, picks:[[],[]], eddyRound:null};
   match.picks[1] = chooseHeronPair(match);
   return match;
+}
+
+// The player can preview the trade and undo it until the pair is committed.
+// Heron must stand by a pair it has already exposed.
+export function canTurnTide(m) {
+  return m.round < prizes.length-1 && m.history.length === m.round &&
+    (m.eddyRound === null || m.eddyRound === m.round);
+}
+
+export function turnTide(m) {
+  if (!canTurnTide(m)) return false;
+  const i = m.round;
+  const current = m.tides[i];
+  m.tides[i] = m.tides[i+1];
+  m.tides[i+1] = current;
+  m.eddyRound = m.eddyRound === null ? i : null;
+  return true;
 }
 
 export function resolveClash(m) {

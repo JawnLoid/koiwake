@@ -16,7 +16,24 @@ export function crest(suit) {
   return '<svg viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">'+paths[suit]+'</svg>';
 }
 
-export function paintedKoi(suit) {
+let nextPrint = 0;
+
+function suitLandscape(suit) {
+  const scenes = [
+    '<circle cx="93" cy="58" r="39" fill="#ff6634"/>' +
+    '<path d="M38 75H138M49 82H119M22 64H122M95 51H135" stroke="#fff4d9" stroke-width="5"/>',
+    '<path fill="#2fbdbe" d="M0 105Q29 125 38 69Q41 39 10 58Q42 7 68 65Q116 110 140 65Q135 163 26 134Z"/>' +
+    '<path d="M6 112Q79 151 136 94M0 119Q48 172 126 118" fill="none" stroke="#fff8e2" stroke-width="5"/>',
+    '<path fill="#9261bd" d="M103 19A56 56 0 1 0 127 100A46 46 0 0 1 103 19Z"/>' +
+    '<path fill="#624383" d="M110 21L114 33L126 37L114 41L110 53L106 41L94 37L106 33ZM22 95L28 111L42 115L28 119L22 135L18 119L3 115L18 111Z"/>',
+    '<path fill="#79af36" d="M9 120Q-2 45 124 16Q140 118 9 120Z"/>' +
+    '<path d="M5 128L124 16M55 80L49 39M35 98L29 66M73 63L76 27M32 102L95 99M52 83L117 75M75 61L122 52" stroke="#ffffdf" stroke-width="3"/>'
+  ];
+  return '<g opacity=".46">' + scenes[suit] + '</g>';
+}
+
+export function paintedKoi(suit, print=false) {
+  const patternId = 'scales' + nextPrint++;
   const [dark,mid,light] = palette[suit];
   const spots = [
     'M28 36Q42 20 47 37T67 40L71 25L23 18Z M69 52Q48 67 67 80T78 105Q101 94 95 65Z M41 112L62 128L39 143Z',
@@ -30,6 +47,8 @@ export function paintedKoi(suit) {
   const body = 'M25 34C23 22 49 19 66 29C99 49 104 80 77 102Q44 127 59 139C31 128 47 109 55 92C68 65 30 61 25 34Z';
   const fin = '<path d="M0 0Q12 -27 46 -17Q33 -14 35 -8L27 -8Q22 3 0 6Z" fill="'+mid+'"/><path d="M2 2Q18 -11 35 -14M2 1Q16 -15 30 -15M3 3L23 -4" stroke="'+light+'" fill="none" stroke-width="1.5"/>';
   return `<svg viewBox="0 0 140 170" aria-hidden="true" class="fish">
+    ${print ? suitLandscape(suit) : ''}
+    <g transform="${print && (suit===1 || suit===3) ? 'translate(140 0) scale(-1 1)' : ''}">
     <g fill="none" stroke="${dark}" stroke-width="1.3" opacity=".54">
     <path d="M10 80Q-2 117 31 127M15 87Q7 107 32 120M110 35Q155 91 88 121M114 52Q138 90 86 116"/>
     <circle cx="15" cy="59" r="4"/><circle cx="8" cy="47" r="2"/><circle cx="107" cy="113" r="4"/></g>
@@ -39,9 +58,9 @@ export function paintedKoi(suit) {
     <g transform="translate(74 50) rotate(-5)">${fin}</g>
     <g transform="translate(55 60) rotate(128)">${fin}</g>
     <g transform="translate(68 103) rotate(75) scale(.52)">${fin}</g>
-    <clipPath id="body${suit}"><path d="${body}"/></clipPath>
+    <clipPath id="${patternId}"><path d="${body}"/></clipPath>
     <path d="${body}" fill="${mid}"/>
-    <g clip-path="url(#body${suit})" stroke="none">
+    <g clip-path="url(#${patternId})" stroke="none">
       <path fill="#fffadc" d="M17 15Q93 60 64 97T76 145H1Z"/>
       <path d="${spots[suit]}" fill="${dark}"/>
       <path d="M29 49L55 45L48 57L58 66L29 58ZM61 78L70 87L54 102ZM77 33L87 54L99 56L92 28ZM43 114L57 131L31 119Z" fill="${ink}"/>
@@ -51,15 +70,15 @@ export function paintedKoi(suit) {
     <path d="${body}" fill="none"/>
     <path d="M69 46Q97 57 84 89L82 75L77 79Q81 63 69 46Z" fill="${dark}"/>
     <path d="M74 52L84 67" stroke="${light}"/>
-    <path d="M28 33Q8 36 9 24M35 26Q29 12 47 12M46 50Q56 52 61 41" fill="none"/>
+    <path d="M28 33Q8 36 9 27M35 26Q29 16 47 16M46 50Q56 52 61 41" fill="none"/>
     <circle cx="41" cy="38" r="5" fill="#ffda75"/><circle cx="41" cy="38" r="2"/>
     <circle cx="42" cy="36" r="1.5" fill="white" stroke="none"/>
-    </g></svg>`;
+    </g></g></svg>`;
 }
 
 export function cardFace(card,name,key='') {
   return `<span class="face" style="--d:${palette[card.suit][0]}"><b>${card.value}</b>${crest(card.suit)}
-    ${paintedKoi(card.suit)}<strong>${name}</strong>${key ? '<kbd>'+key+'</kbd>' : ''}</span>`;
+    ${paintedKoi(card.suit,true)}<strong>${name}</strong>${key ? '<kbd>'+key+'</kbd>' : ''}</span>`;
 }
 
 export function heronPortrait() {

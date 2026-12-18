@@ -27,6 +27,28 @@
   font-size: 34px;
 }
 .splash.result { padding-top: 54px }
+.splash.win {
+  background: radial-gradient(ellipse at 50% 14%, #ffe5929c, #1666586b 28%, transparent 62%);
+}
+.splash.loss {
+  background: linear-gradient(#61132788, #31192b77 55%, #001521aa);
+}
+.trophies {
+  position: absolute;
+  inset: 49px 0 auto;
+  display: flex;
+  justify-content: center;
+  gap: 284px;
+}
+.trophies .card {
+  transform: rotate(-14deg) scale(.91);
+  animation: salute .7s ease-out;
+}
+.trophies .card:last-child { transform: rotate(14deg) scale(.91) }
+@keyframes salute {
+  from { opacity: 0; scale: .6; rotate: y 90deg }
+  to { opacity: 1; scale: 1; rotate: y 0deg }
+}
 .result .champion {
   width: 198px;
   height: 198px;

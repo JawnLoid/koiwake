@@ -1,4 +1,4 @@
-import { dealPond, resolveClash, refillHands, prizes } from './duel.js';
+import { dealPond, resolveClash, refillHands, prizes, turnTide } from './duel.js';
 import { duelTable, titleScreen, finalScore } from './table.js';
 import { drawWaterGarden } from './pond.js';
 import { chime } from './sound.js';
@@ -74,6 +74,13 @@ function awardTide() {
   else playNotes(349, 294, 220);
 }
 
+function previewEddy() {
+  if (phase !== 'pick' || !turnTide(match)) return;
+  board.innerHTML = duelTable(match, false);
+  showCounter(board, match);
+  playNotes(523, 659, 784);
+}
+
 function advance() {
   if (phase === 'pick') {
     awardTide();
@@ -111,6 +118,7 @@ board.addEventListener('click', event => {
   if (!button || button.disabled) return;
   if (button.id === 'play') advance();
   if (button.id === 'journal') inspectRounds();
+  if (button.id === 'eddy') previewEddy();
   if (button.matches('.side0 .card')) updateSelection(Number(button.dataset.index));
 });
 document.getElementById('rules').onclick = () => manual.showModal();
@@ -134,6 +142,8 @@ document.addEventListener('keydown', event => {
     toggleSound();
   } else if (key === 'j') {
     inspectRounds();
+  } else if (key === 'e') {
+    previewEddy();
   }
 });
 

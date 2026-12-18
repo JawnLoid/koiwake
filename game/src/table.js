@@ -1,4 +1,4 @@
-import { suits, pairPower, prizes } from './duel.js';
+import { suits, pairPower, prizes, canTurnTide } from './duel.js';
 import { crest, cardFace, paintedKoi, heronPortrait } from './ink.js';
 
 function portrait(side,score) {
@@ -38,6 +38,7 @@ export function duelTable(m,resolved) {
       <div class="bonus suit${tide}">${crest(tide)} ${suits[tide]} +2</div>
       <strong>per matching koi</strong></div>
     <div class="action">${next==null?'Final tide':`Next &nbsp; <span class="suit${next}">${crest(next)} ${suits[next]}</span> · ${prizes[m.round+1]} pts`}
+      ${canTurnTide(m)?'<button id="eddy" title="Eddy swaps the current and next suits once per duel">'+(m.eddyRound===null?'Swap tides':'Undo swap')+' · E</button>':''}
       <button class="gold" id="play" ${m.picks[0].length!==2?'disabled':''}>${resolved?m.round===6?'Results':'Next tide':'Play pair'}</button>
       <small>ENTER ↵</small></div>
       <button class="log" id="journal">Tide log · J</button>`;
@@ -52,7 +53,13 @@ export function titleScreen() {
 
 export function finalScore(m) {
   const won=m.points[0]>m.points[1];
+  const champion = won ? 0 : 1;
+  const best = m.history.filter(turn => turn.winner === champion)
+    .sort((a,b) => b.power[champion] - a.power[champion])[0];
+  const trophies = best.pairs[champion].map(card =>
+    '<div class="card">' + cardFace(card,suits[card.suit]) + '</div>').join('');
   return `<div class="splash result ${won?'win':'loss'}">
+    <div class="trophies" aria-label="Winner’s strongest scoring pair">${trophies}</div>
     <div class="champion">${won?paintedKoi(1):heronPortrait()}</div>
     <h1>${won?'Victory':'Defeat'}</h1>
     <h2>You &nbsp; ${m.points[0]} &nbsp; · &nbsp; ${m.points[1]} &nbsp; Heron</h2>

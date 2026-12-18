@@ -171,10 +171,22 @@ small { font-size: 15px }
 .suit1 { color: #70ecff }
 .suit2 { color: #e1aeff }
 .suit3 { color: #bcf784 }
-.action { top: 526px; font: bold 20px Georgia }
+.action { top: 492px; font: bold 20px Georgia }
+#eddy {
+  display: block;
+  margin: 10px auto 0;
+  width: 190px;
+  padding: 8px;
+  background: #093e43;
+  border: 1px solid var(--aqua);
+  border-radius: 24px;
+  font: bold 17px Arial;
+  color: var(--aqua);
+}
+#eddy:hover { color: white; background: #176260 }
+.action:not(:has(#eddy)) { top: 530px }
 .hint {
-  position: absolute;
-  top: 144px;
+  margin-top: 10px;
   width: 100%;
   color: var(--aqua);
   font: bold 18px Arial;

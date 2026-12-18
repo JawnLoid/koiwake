@@ -41,7 +41,8 @@ export function showTideLog(match) {
     const row = table.insertRow();
     const past = match.history[i];
     const visible = i <= match.round + 1;
-    row.insertCell().textContent = (i+1) + ' · ' + (visible ? suits[match.tides[i]] : '?');
+    const eddy = match.eddyRound === i ? ' ↻' : '';
+    row.insertCell().textContent = (i+1) + ' · ' + (visible ? suits[match.tides[i]] : '?') + eddy;
     for (const side of [0, 1]) {
       const cell = row.insertCell();
       if (past) {
