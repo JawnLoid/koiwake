@@ -1,5 +1,6 @@
 import { dealPond, resolveClash, refillHands, prizes, turnTide } from './duel.js';
-import { duelTable, titleScreen, finalScore } from './table.js';
+import { duelTable, titleScreen, finalScore, gateScreen } from './table.js';
+import { startShrineRun, chooseNextCharm, canAdvance } from './shrines.js';
 import { drawWaterGarden } from './pond.js';
 import { chime } from './sound.js';
 import { replayDeal } from './replay.js';
@@ -13,12 +14,40 @@ const soundButton = document.getElementById('sound');
 let soundOn = true;
 let phase = 'title';
 let match;
+let journey;
+
+function newSeed() {
+  const seed = new URLSearchParams(location.search).get('deal');
+  return seed && /^\d{1,10}$/.test(seed) ? Number(seed) >>> 0 : crypto.getRandomValues(new Uint32Array(1))[0];
+}
+
+function enterGate(previous = null) {
+  journey = previous ? {...previous.run, stage:previous.run.stage+1} :
+    startShrineRun(newSeed());
+  phase = 'gate';
+  board.className = 'gate';
+  board.innerHTML = gateScreen(journey);
+  board.dataset.shrine = journey.stage;
+  playNotes(330, 440, 494);
+}
+
+function challengeGuardian(choice) {
+  if (phase !== 'gate') return;
+  if (journey.stage) {
+    if (choice === undefined) return;
+    journey = chooseNextCharm(match,choice);
+  }
+  match = dealPond(journey.seed, journey);
+  revealHands();
+  playNotes(330, 494, 660);
+}
 
 function playNotes(...notes) {
   if (soundOn) chime(notes);
 }
 
 function showTitle() {
+  delete board.dataset.shrine;
   phase = 'title';
   board.className = 'title';
   board.innerHTML = titleScreen();
@@ -35,6 +64,8 @@ function showResults() {
 function revealHands() {
   const previous = rememberPositions(board);
   phase = 'pick';
+  if (match.run) board.dataset.shrine = match.run.stage;
+  else delete board.dataset.shrine;
   board.className = 'pick';
   board.innerHTML = duelTable(match, false);
   animateDeal(board, previous);
@@ -97,6 +128,12 @@ function previewEddy() {
 }
 
 function advance() {
+  if (phase === 'gate') return challengeGuardian();
+  if (phase === 'end' && match.run) {
+    if (canAdvance(match)) return enterGate(match);
+    if (match.points[0] < 12) return retryDeal();
+    return enterGate();
+  }
   if (phase === 'pick') {
     awardTide();
     return;
@@ -110,8 +147,7 @@ function advance() {
     }
     refillHands(match);
   } else {
-    const seed = crypto.getRandomValues(new Uint32Array(1))[0];
-    match = dealPond(seed);
+    match = dealPond(newSeed());
   }
   revealHands();
   playNotes(294, 392, 440);
@@ -126,13 +162,21 @@ function toggleSound() {
 
 function retryDeal() {
   if (phase !== 'end') return;
-  match = dealPond(match.dealNumber);
+  match = dealPond(match.dealNumber, match.run);
   revealHands();
   playNotes(392, 494, 587);
 }
 
+function reshuffleShrine() {
+  if (phase !== 'end' || !match.run || match.points[0] >= 12) return;
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  match = dealPond(seed, {...match.run, seed});
+  revealHands();
+  playNotes(330, 392, 587);
+}
+
 function inspectRounds() {
-  if (phase !== 'title') showTideLog(match);
+  if (phase !== 'title' && phase !== 'gate') showTideLog(match);
 }
 
 board.addEventListener('click', event => {
@@ -143,6 +187,11 @@ board.addEventListener('click', event => {
   if (button.id === 'eddy') previewEddy();
   if (button.id === 'reverse') flipOrder();
   if (button.id === 'retry') retryDeal();
+  if (button.id === 'reshuffle') reshuffleShrine();
+  if (button.id === 'home') showTitle();
+  if (button.id === 'run') enterGate();
+  if (button.id === 'challenge') challengeGuardian();
+  if (button.hasAttribute('data-charm')) challengeGuardian(Number(button.dataset.charm));
   if (button.matches('.side0 .card')) updateSelection(Number(button.dataset.index));
 });
 document.getElementById('rules').onclick = () => manual.showModal();
@@ -153,12 +202,16 @@ document.addEventListener('keydown', event => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
   if (document.querySelector('dialog[open]')) return;
   const key = event.key.toLowerCase();
-  if (key === 'enter') {
+  if (key === 's' && phase === 'title') {
+    enterGate();
+  } else if (phase === 'gate' && journey.stage && ['1','2'].includes(key)) {
+    challengeGuardian(Number(key)-1);
+  } else if (key === 'enter') {
     event.preventDefault();
     advance();
   } else if (key >= '1' && key <= '5' && key.length === 1) {
     updateSelection(Number(key) - 1);
-  } else if (key === 'escape' && phase === 'end') {
+  } else if (key === 'escape' && ['gate','end'].includes(phase)) {
     showTitle();
   } else if (key === 'h' || key === '?') {
     manual.showModal();
@@ -172,6 +225,8 @@ document.addEventListener('keydown', event => {
     flipOrder();
   } else if (key === 'd') {
     retryDeal();
+  } else if (key === 'n') {
+    reshuffleShrine();
   }
 });
 
@@ -184,7 +239,7 @@ window.addEventListener('resize', fitWindow);
 fitWindow();
 drawWaterGarden();
 const params = new URLSearchParams(location.search);
-const replay = replayDeal(params.get('shot'), Number(params.get('seed')));
+const replay = replayDeal(params.get('shot'), Number(params.get('seed')),params.get('mode'));
 if (replay) {
   match = replay.match;
   if (replay.phase === 'pick') revealHands();

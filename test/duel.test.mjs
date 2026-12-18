@@ -5,6 +5,7 @@ import { dealPond, resolveClash, refillHands, turnTide, prizes } from '../game/s
 import { orderedPairs, scoreOrderedPair as pairPower, incomingWake, evaluatePlay, reversePair } from '../game/src/wake.js';
 import { chooseHeronPair } from '../game/src/heron.js';
 import { replayDeal } from '../game/src/replay.js';
+import { startShrineRun, chooseNextCharm, shrines, offerings, canAdvance } from '../game/src/shrines.js';
 
 test('rank, suit and tide bonuses stack independently', () => {
   const koi = (value, suit=1) => ({ value, suit });
@@ -67,14 +68,79 @@ test('all cards stay accounted for across 1000 full duels', () => {
 const shots = JSON.parse(readFileSync(new URL('../shots.json', import.meta.url)));
 function captureState(name) {
   const params = shots.map(s => new URLSearchParams(s.query)).find(p => p.get('shot') === name);
-  return replayDeal(name, Number(params.get('seed')));
+  return replayDeal(name, Number(params.get('seed')),params.get('mode'));
 }
 
 test('both result captures follow seven legal rounds', () => {
   for (const shot of ['win','loss']) {
     const {match} = captureState(shot);
+    assert.equal(match.run.stage,3);
+    assert.equal(match.run.results.length,3);
+    assert.ok(match.run.results.every(([a,b])=>a>b && a+b===23));
     assert.equal(match.history.length, 7);
     assert.equal(match.points[0] > match.points[1], shot === 'win');
+  }
+});
+
+test('gates only open after winning and only one charm carries forward', () => {
+  const run = startShrineRun(8300);
+  const game = dealPond(8300,run);
+  assert.equal(canAdvance(game),false);
+  assert.throws(()=>chooseNextCharm(game,0));
+  assert.deepEqual(game.powers,[null,shrines[0].power]);
+  for (let round=0;round<7;round++) {
+    const pairs = orderedPairs(game.hands[0]);
+    const power = p => evaluatePlay(game,0,p).power;
+    pairs.sort((a,b) => power(b)-power(a));
+    game.picks[0] = game.lead ?
+      pairs.filter(p=>power(p)>evaluatePlay(game,1).power).at(-1) || pairs.at(-1) : pairs[0];
+    resolveClash(game);
+    if (round<6) refillHands(game);
+  }
+  assert.ok(canAdvance(game));
+  assert.throws(()=>chooseNextCharm(game,2));
+  for (const i of [0,1]) {
+    const next = chooseNextCharm(game,i);
+    const stag = dealPond(8300,next);
+    assert.equal(stag.rival.name,'Stag');
+    assert.deepEqual(stag.powers,[offerings[0][i],shrines[1].power]);
+    assert.equal(stag.eddyRound,null);
+    assert.equal(stag.history.length,0);
+  }
+  assert.deepEqual(run.path,[]);
+  assert.ok(!canAdvance(captureState('loss').match));
+  assert.ok(!canAdvance(captureState('win').match));
+});
+
+test('every shrine power and charm only triggers on its advertised condition', () => {
+  const pair = (x,y,s=1)=>[{value:x,suit:0},{value:y,suit:s}];
+  const checks = [
+    [shrines[0].power,pair(3,5),pair(3,6)],
+    [shrines[1].power,pair(1,2,0),pair(1,2)],
+    [shrines[2].power,pair(4,6),pair(5,6)],
+    [shrines[3].power,pair(1,3),pair(1,3).reverse()],
+    [offerings[0][0],pair(4,5),pair(5,4)],
+    [offerings[0][1],pair(3,7),pair(3,6)],
+    [offerings[1][0],pair(5,6),pair(5,7)],
+    [offerings[1][1],pair(1,3),pair(3,1)],
+    [offerings[2][0],pair(4,6),pair(4,6).reverse()],
+    [offerings[2][1],pair(9,7),pair(7,9)]
+  ];
+  for (const [power,yes,no] of checks) {
+    const bonus = p => pairPower(p,2,3,power,0).power-pairPower(p,2,3).power;
+    assert.equal(bonus(yes),power.points,power.name);
+    assert.equal(bonus(no),0,power.name);
+  }
+});
+
+test('the four guardians never inspect future draws or unrevealed tides', () => {
+  for(let stage=0;stage<4;stage++) {
+    const run = {...startShrineRun(6), stage, path:Array(stage).fill(0)};
+    const game = dealPond(6,run);
+    const before = chooseHeronPair(game,prizes);
+    game.deck = [];
+    game.tides = game.tides.slice(0,2);
+    assert.deepEqual(chooseHeronPair(game,prizes),before);
   }
 });
 

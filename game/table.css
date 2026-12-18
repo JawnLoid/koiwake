@@ -1,5 +1,6 @@
 @import "./cards.css";
 @import "./screens.css";
+@import "./shrines.css";
 
 :root {
   --gold: #ffda85;
@@ -114,8 +115,10 @@ small { font-size: 15px }
 }
 .identity h3 { font-size: 21px }
 .identity .score { font: bold 47px/1.1 Georgia; color: var(--ivory) }
-.score small { margin-left: -7px }
+.score small { margin-left: 0; font-size: 16px }
 .goal { color: var(--gold); font: bold 17px Arial; letter-spacing: 1px }
+.gift.lit { border-color: currentColor; box-shadow: inset 0 0 14px #ffd27536 }
+.gift.lit b:before { content:"✦ "; color: var(--gold) }
 .band {
   position: absolute;
   left: 12px;
@@ -149,7 +152,7 @@ small { font-size: 15px }
 }
 .meter h3 { font-size: 22px }
 .combo { font: bold 22px Georgia; margin-top: 6px; color: var(--ivory) }
-.combo.long { font-size: 18px }
+.combo.long { font-size: 17px; letter-spacing: -.2px; max-width: 355px }
 .chain { font: bold 18px Arial; margin-top: 7px; color: #f9dca5 }
 .chain svg {width: 24px; vertical-align: -5px}
 .pot {

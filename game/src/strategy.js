@@ -8,11 +8,19 @@ export function showCounter(board, match) {
   const [mine] = match.picks;
   const playerPower = mine.length === 2 ? evaluatePlay(match,0).power : 0;
   const target = match.lead ? evaluatePlay(match,1).power : 0;
+  for (const side of [0,1]) {
+    const badge = board.querySelector('.identity.side'+side+' .gift');
+    if (badge) {
+      const active = match.picks[side].length === 2 &&
+        evaluatePlay(match,side).bonuses.some(([name]) => name === match.powers[side].name);
+      badge.classList.toggle('lit',active);
+    }
+  }
   if (mine.length < 2) {
     hint.textContent = match.lead ? 'Beat ' + target + ' to win' : 'You win ties';
   } else if (match.lead) {
     const difference = playerPower - target;
-    hint.textContent = difference === 0 ? 'Tie • Heron leads' :
+    hint.textContent = difference === 0 ? 'Tie • '+match.rival.name+' leads' :
       difference > 0 ? 'Ahead by ' + difference : 'Behind by ' + -difference;
   } else {
     const replies = orderedPairs(match.hands[1]);
@@ -33,7 +41,7 @@ export function showTideLog(match) {
   book.append(intro);
   const table = document.createElement('table');
   const header = table.insertRow();
-  for (const name of ['Tide', 'You', 'Heron', 'Prize']) {
+  for (const name of ['Tide', 'You', match.rival.name, 'Prize']) {
     const cell = document.createElement('th');
     cell.textContent = name;
     header.append(cell);

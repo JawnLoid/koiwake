@@ -1,10 +1,12 @@
 import { chooseHeronPair } from './heron.js';
 import { evaluatePlay } from './wake.js';
+import { powersForDuel, shrines, shrineSeed } from './shrines.js';
 
 export const suits = ['Sun', 'Wave', 'Moon', 'Leaf'];
 export const prizes = [2,3,2,4,3,4,5];
 
-export function dealPond(seed) {
+export function dealPond(seed, run = null) {
+  if (run) seed = shrineSeed(run);
   const dealNumber = seed;
   function randomIndex(n) {
     seed = (Math.imul(seed,1664525) + 1013904223) >>> 0;
@@ -18,7 +20,9 @@ export function dealPond(seed) {
   }
   const tides = [randomIndex(4)];
   for (let i=1;i<7;i++) tides.push((tides.at(-1)+1+randomIndex(3))%4);
-  const match = {dealNumber,deck, tides, hands:[deck.splice(0,5),deck.splice(0,5)],
+  const rival = run ? shrines[run.stage] : {name:'Heron'};
+  const match = {dealNumber,deck, tides, run, rival, powers:powersForDuel(run),
+    hands:[deck.splice(0,5),deck.splice(0,5)],
     points:[0,0], round:0, history:[], lead:1, picks:[[],[]], eddyRound:null};
   match.picks[1] = chooseHeronPair(match, prizes);
   return match;
@@ -45,7 +49,7 @@ export function resolveClash(m) {
   if (m.history.length !== m.round) throw new Error('Prize already awarded');
   if (m.picks[0].length !== 2 || new Set(m.picks[0]).size !== 2 ||
       !m.picks[0].every(c => m.hands[0].includes(c))) {
-    throw new Error('Choose two different koi from the current hand');
+    throw new Error('Choose two different cards from the current hand');
   }
   if (!m.picks[1].length) m.picks[1] = chooseHeronPair(m, prizes);
   const power = m.picks.map((pair,side) => evaluatePlay(m,side,pair).power);

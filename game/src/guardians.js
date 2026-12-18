@@ -1,4 +1,5 @@
-// The four suit prints share a 144 x 144 block below the rank.
+import { redPanda, firebird, tideTurtle, riverDragon, duskBat, nightHare, lilyFrog, jadeMantis } from './menagerie.js';
+// The suit prints share a 144 x 144 block below the rank.
 function mirrorHalf(paths) {
   return paths + '<g transform="translate(144 0) scale(-1 1)">' + paths + '</g>';
 }
@@ -65,13 +66,19 @@ export function mossStag() {
   </g>`;
 }
 
-export function spiritPrint(suit, koi, id) {
+export function spiritPrint(suit, rank, koi, id) {
   const palettes = [
     ['#ffba4d','#e94123','#941f24'], ['#85f2de','#0b9ac5','#073975'],
     ['#ebb0ef','#8851bf','#2c206a'], ['#c4e859','#32a471','#075451']
   ];
   const [sky, middle, shadow] = palettes[suit];
-  const painting = [emberFox, koi, moonOwl, mossStag][suit]();
+  const families = [
+    [redPanda, firebird, emberFox],
+    [koi, tideTurtle, riverDragon],
+    [duskBat, nightHare, moonOwl],
+    [lilyFrog, jadeMantis, mossStag]
+  ];
+  const painting = families[suit][Math.floor((rank-1)/3)]();
   let stars = '';
   for (let i=0;i<16;i++) {
     stars += '<path transform="translate('+((i*41)%144)+' '+(i*29%108+15)+')" d="M-3 0L0 6L3 0L0 -6Z"/>';

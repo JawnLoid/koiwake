@@ -1,5 +1,5 @@
 // A pair spends its first suit and passes its second suit to the next round.
-export function scoreOrderedPair([first, last], tide, wake) {
+export function scoreOrderedPair([first, last], tide, wake, gift, otherWake) {
   const bonuses = [];
   const gap = Math.abs(first.value - last.value);
   if (gap === 0) bonuses.push(['Twins', 5]);
@@ -9,6 +9,7 @@ export function scoreOrderedPair([first, last], tide, wake) {
   const hits = Number(first.suit === tide) + Number(last.suit === tide);
   if (hits) bonuses.push(['Tide', hits * 2]);
   if (first.suit === wake) bonuses.push(['Wake', 4]);
+  if (gift?.triggers([first,last], otherWake)) bonuses.push([gift.name, gift.points]);
   const base = first.value + last.value;
   const power = bonuses.reduce((sum, [,amount]) => sum + amount, base);
   return {base, bonuses, power, nextWake:last.suit};
@@ -18,8 +19,9 @@ export function incomingWake(match, side) {
   return match.history[match.round - 1]?.pairs[side][1].suit;
 }
 
-export function evaluatePlay(match, side, pair = match.picks[side]) {
-  return scoreOrderedPair(pair, match.tides[match.round], incomingWake(match, side));
+export function evaluatePlay(match, side, pair = match.picks[side], tide = match.tides[match.round]) {
+  return scoreOrderedPair(pair, tide, incomingWake(match, side),
+    match.powers[side], incomingWake(match, 1-side));
 }
 
 export function orderedPairs(hand) {

@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-card-game-20261218-0000/JawnLoid/koiwake/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 [![reward](https://make.fun/badge/best-card-game-20261218-0000/JawnLoid/koiwake/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
-Koiwake is a seven-round card duel on a sunset lake. Read Heron’s hand, play two guardian cards in order and set up your next tide.
+Koiwake is a seven-round card duel on a sunset lake. Read your rival’s hand, play two cards in order and set up your next tide. Play a Quick Duel against Heron or take on four guardians in a Shrine Run.
 
 ## Run it
 
@@ -24,9 +24,15 @@ Pick two cards with the mouse or keys 1–5. Press Enter to commit, then Enter t
 * Your second card leaves a Wake. Start your next pair with that suit for +4. Press R to reverse your pair and compare the power before you commit.
 * Once per duel, E swaps the current and next tide suits. You can undo the swap before committing. Try it after Heron has exposed a strong pair.
 * H opens the rules, J shows the tide log and M toggles sound.
-* After a win or loss, D retries the same deal. Enter shuffles a new deck.
+* After a Quick Duel, D retries the same deal and Enter shuffles a new deck.
 
-![Playing Leaf before Moon wins 26 to 24. Reversing the pair loses the Wake bonus.](screenshots/1-duel.jpg)
+## Shrine Run
+
+Press S at the title, then Enter to face Fox. Each guardian changes how you value a pair. Fox gains 3 for two odd ranks, Stag gains 3 for a shared suit, Owl gains 5 for a sum of 10, and Dragon gains 4 for starting on your Wake.
+
+After a win, press Enter and choose a charm with 1 or 2. It lasts for the next duel. If you lose, Enter retries that shrine with the same cards and N deals a fresh hand without losing your progress. Esc at a gate or result screen ends the run.
+
+![Leaf 7 before Moon 4 beats Dragon 21 to 20. Reversing the pair loses both Wake and Echo, dropping its power to 13.](screenshots/1-duel.jpg)
 
 ---
 

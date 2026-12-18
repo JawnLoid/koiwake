@@ -65,7 +65,12 @@ export function cardFace(card,name,key='') {
   const koi = () => '<g transform="translate(146 -8) scale(-1 1)"><circle cx="72" cy="78" r="47" fill="#009bc8"/>' +
     paintedKoi(1) + '</g>';
   return `<span class="face" style="--d:${palette[card.suit][0]}"><b>${card.value}</b>${crest(card.suit)}
-    ${spiritPrint(card.suit,koi,'sky'+nextPrint++)}<strong>${name}</strong>${key ? '<kbd>'+key+'</kbd>' : ''}</span>`;
+    ${spiritPrint(card.suit,card.value,koi,'sky'+nextPrint++)}<strong>${name}</strong>${key ? '<kbd>'+key+'</kbd>' : ''}</span>`;
+}
+
+export function rivalPortrait(rival) {
+  if (rival.name === 'Heron') return heronPortrait();
+  return spiritPrint(rival.suit,rival.rank,null,'rival'+nextPrint++);
 }
 
 export function heronPortrait() {

@@ -1,6 +1,6 @@
 [
-  {"name":"1-duel.jpg","query":"?shot=play&seed=1064"},
+  {"name":"1-duel.jpg","query":"?shot=play&seed=8300&mode=shrines"},
   {"name":"2-title.jpg","query":"?shot=start"},
-  {"name":"3-victory.jpg","query":"?shot=win&seed=1064"},
-  {"name":"4-defeat.jpg","query":"?shot=loss&seed=1064"}
+  {"name":"3-victory.jpg","query":"?shot=win&seed=8300&mode=shrines"},
+  {"name":"4-defeat.jpg","query":"?shot=loss&seed=8300&mode=shrines"}
 ]
